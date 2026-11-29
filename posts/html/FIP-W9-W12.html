@@ -1,0 +1,513 @@
+<h2>W9 复杂线性数据结构</h2>
+<h3>核心问题</h3>
+<p>容量固定、窗口最值、优先级调度、多路有序段合并。前两周的 <code>list</code>、<code>deque</code>、栈、队列解决的是线性进出顺序；本周进一步处理固定容量绕回、按优先级出队、以及多路归并。</p>
+<h3>知识点</h3>
+<ul>
+<li><code>class</code> 把数据和操作这批数据的函数打包成一种类型；<code>__init__</code> 在创建对象时自动执行；<code>self</code> 表示当前这个对象。</li>
+<li>定长数组队列用 <code>read</code> 和 <code>write</code> 两个下标维护队列，<code>read</code> 是下一个可读位置，<code>write</code> 是下一个可写位置。有效数据在 <code>[read, write)</code> 里。</li>
+<li>线性队列的空是 <code>read == write</code>，满是 <code>write == capacity</code>。读指针前进后，左侧空间不再被 <code>write</code> 复用，会出现“假溢出”。</li>
+<li>循环队列用 <code>% capacity</code> 让 <code>read</code> 和 <code>write</code> 绕回，复用已读空位。用 <code>count</code> 区分空和满，或牺牲一个空位判满。</li>
+<li>滑动窗口最大值用单调双端队列维护“还可能成为最大值”的下标，队头是当前窗口最大。过期从队头删，被新值压过的从队尾删。</li>
+<li><code>heapq</code> 是小根堆，最小先出；<code>heappush</code> 上浮维护堆序，<code>heappop</code> 弹出最小，<code>heapify</code> 原地建堆。</li>
+<li>优先队列用元组 <code>(priority, tie_breaker, payload)</code>，先比第 0 项，再比第 1 项。大根堆常用取负实现。</li>
+<li>多路有序段合并用 <code>heapq.merge(*runs)</code>，调用处的 <code>*</code> 把序列拆成多个位置实参。</li>
+<li>SSH 配置：私钥只留本机，公钥交给 GitHub；<code>git@github.com:用户/仓库.git</code> 可以替代 HTTPS 地址。</li>
+</ul>
+<h3>代码</h3>
+<p>线性队列雏形：</p>
+<pre><code class="language-python">capacity = 5
+buf = [None] * capacity
+read = 0
+write = 0
+
+def enqueue(value):
+    if write &gt;= capacity:
+        return
+    buf[write] = value
+    write += 1
+
+def dequeue():
+    if read == write:
+        return None
+    value = buf[read]
+    read += 1
+    return value
+</code></pre>
+<p>循环队列：</p>
+<pre><code class="language-python">class CircularQueue:
+    def __init__(self, capacity=5):
+        self.items = [None] * capacity
+        self.capacity = capacity
+        self.read = self.write = 0
+        self.count = 0
+
+    def enqueue(self, x):
+        if self.count == self.capacity:
+            return
+        self.items[self.write] = x
+        self.write = (self.write + 1) % self.capacity
+        self.count += 1
+
+    def dequeue(self):
+        if self.count == 0:
+            return None
+        x = self.items[self.read]
+        self.read = (self.read + 1) % self.capacity
+        self.count -= 1
+        return x
+</code></pre>
+<p>约瑟夫环：</p>
+<pre><code class="language-python">def josephus(n, k):
+    ring = list(range(1, n + 1))
+    i, left = 0, n
+    while left &gt; 1:
+        count = 0
+        while count &lt; k:
+            if ring[i] is not None:
+                count += 1
+                if count == k:
+                    ring[i] = None
+                    left -= 1
+            i = (i + 1) % n
+    for x in ring:
+        if x is not None:
+            return x
+</code></pre>
+<p>滑动窗口最大值：</p>
+<pre><code class="language-python">from collections import deque
+
+def max_sliding_window(nums, k):
+    dq = deque()
+    result = []
+    for i, x in enumerate(nums):
+        if dq and dq[0] &lt;= i - k:
+            dq.popleft()
+        while dq and nums[dq[-1]] &lt;= x:
+            dq.pop()
+        dq.append(i)
+        if i &gt;= k - 1:
+            result.append(nums[dq[0]])
+    return result
+</code></pre>
+<p>优先队列：</p>
+<pre><code class="language-python">import heapq
+
+def triage_order(priorities):
+    heap = []
+    for i, p in enumerate(priorities):
+        heapq.heappush(heap, (p, i, i + 1))
+    result = []
+    while heap:
+        _, _, pid = heapq.heappop(heap)
+        result.append(pid)
+    return result
+</code></pre>
+<p>多路归并：</p>
+<pre><code class="language-python">import heapq
+
+runs = [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
+merged = list(heapq.merge(*runs))
+</code></pre>
+<p>SSH 常用命令：</p>
+<pre><code class="language-bash">ssh-keygen -t ed25519 -C &quot;your_email@example.com&quot;
+ssh -T git@github.com
+git remote set-url origin git@github.com:user/repo.git
+git push
+</code></pre>
+<h2>W10 向量与矩阵</h2>
+<h3>核心思想</h3>
+<p>把现实对象表示成向量，把批量数据组织成矩阵，用 NumPy 的向量化运算替代 Python 双重循环。矩阵既是数据表，也是线性变换算子。</p>
+<h3>知识点</h3>
+<ul>
+<li><code>ndarray</code> 是同质数值数组，<code>list</code> 可以混类型但速度慢；NumPy 的 <code>+</code>、<code>*</code> 是元素级运算，不是列表拼接。</li>
+<li><code>shape</code> 是每条轴的长度，<code>dtype</code> 是元素类型，<code>ndim</code> 是数组轴数。</li>
+<li>数学里的“4 维向量”是 4 个分量；NumPy 里通常存成 <code>shape=(4,)</code>、<code>ndim=1</code> 的一维数组。</li>
+<li>向量内积 <code>np.dot(u, v)</code>；L2 范数 <code>np.linalg.norm(v)</code>；余弦相似度 <code>np.dot(u, v) / (norm(u) * norm(v))</code>；欧氏距离 <code>np.linalg.norm(u - v)</code>。</li>
+<li>矩阵向量乘法 <code>A @ v</code>；矩阵乘法 <code>A @ B</code>；转置 <code>A.T</code>；单位矩阵 <code>np.eye(n)</code>。</li>
+<li><code>axis=0</code> 沿行走、消行，得到每列统计；<code>axis=1</code> 沿列走、消列，得到每行统计。</li>
+<li>广播从最后维度向前对齐：维度相等、某维为 1、或某维缺失都可广播。</li>
+<li>批量前向常用 <code>H = X @ W.T + b</code>，其中 <code>X</code> 是 <code>(batch, in)</code>，<code>W</code> 是 <code>(out, in)</code>，<code>b</code> 是 <code>(out,)</code>。</li>
+<li><code>pip</code>、<code>venv</code>、<code>matplotlib</code> 是本周实操基础。装包用 <code>python -m pip</code>，不要裸 <code>pip</code>。</li>
+</ul>
+<h3>代码</h3>
+<p>创建数组和查看属性：</p>
+<pre><code class="language-python">import numpy as np
+
+scores = np.array([
+    [85, 90, 78],
+    [92, 88, 84],
+    [78, 85, 90],
+])
+print(scores.shape)
+print(scores.dtype)
+print(scores.ndim)
+</code></pre>
+<p>数学维数与 NumPy 轴数：</p>
+<pre><code class="language-python">row = np.array([5, 1, 2, 4])          # shape=(4,), ndim=1
+col = np.array([[5], [1], [2], [4]])  # shape=(4,1), ndim=2
+</code></pre>
+<p>向量相似度：</p>
+<pre><code class="language-python">alice = np.array([5, 1, 2, 4])
+bob = np.array([4, 2, 1, 5])
+carol = np.array([1, 5, 5, 1])
+dave = np.array([5, 1, 2, 4])
+
+def cosine(u, v):
+    return np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
+
+def euclidean_distance(u, v):
+    return np.linalg.norm(u - v)
+</code></pre>
+<p>矩阵变换：</p>
+<pre><code class="language-python">I = np.eye(2)                       # 恒等变换
+S = np.array([[2, 0], [0, 3]])      # 缩放
+R = np.array([[0, -1], [1, 0]])     # 90 度逆时针旋转
+v = np.array([3, 2])
+
+print(I @ v)
+print(S @ v)
+print(R @ v)
+
+points = np.array([
+    [0, 0],
+    [2, 0],
+    [2, 1],
+    [0, 1],
+])
+transformed = (S @ R) @ points.T
+print(transformed.T)
+</code></pre>
+<p>矩阵乘法与批量前向：</p>
+<pre><code class="language-python">X = np.ones((2, 3))
+W = np.ones((4, 3))
+b = np.ones(4)
+H = X @ W.T + b
+</code></pre>
+<p>聚合与 Z-score 标准化：</p>
+<pre><code class="language-python">scores.mean(axis=0)
+scores.sum(axis=1)
+scores.argmax(axis=1)
+(scores &gt;= 60).all(axis=1)
+
+data = np.array([
+    [170, 65, 5000],
+    [160, 55, 8000],
+    [180, 80, 3000],
+])
+mean = data.mean(axis=0)
+std = data.std(axis=0)
+normalized = (data - mean) / std
+</code></pre>
+<p>matplotlib 出图：</p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+plt.plot([5, 1, 2, 4], marker=&quot;o&quot;)
+plt.show()
+</code></pre>
+<h2>W11 树及其遍历</h2>
+<h3>核心思想</h3>
+<p>树表达一对多的层次关系。二叉树每个结点最多两个子结点。前序、中序、后序是 DFS，层序是 BFS。BST 是有序动态查找结构。</p>
+<h3>知识点</h3>
+<ul>
+<li>树的术语：根、叶子、父结点、子结点、深度、高度、子树、兄弟。</li>
+<li>深度从根往下数；高度从当前结点到最远叶子。</li>
+<li>前序是根 → 左 → 右；中序是左 → 根 → 右；后序是左 → 右 → 根。</li>
+<li>一般树用 <code>children: list</code>；二叉树 / BST 用 <code>left</code>、<code>right</code> 引用。空子结点在二叉树里就是 <code>None</code>。</li>
+<li>表达式树也有三种遍历含义：前序是前缀，中序是中缀，后序是后缀。</li>
+<li>显式栈可把递归遍历改成迭代；层序遍历用队列 FIFO。</li>
+<li>BST 中序遍历有序。查找、插入、删除平均 <code>O(log n)</code>，有序插入退化后最坏 <code>O(n)</code>。</li>
+<li>BST 删除三种情况：叶子直接删；单子用子结点替代；双子用右子树最小值替换，再删后继。</li>
+<li>数据不变用排序数组 + 二分；数据常变用 BST；要防退化用平衡 BST。</li>
+</ul>
+<h3>两种结点造型</h3>
+<p>一般树：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.children = []
+</code></pre>
+<p>二叉树 / BST：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+</code></pre>
+<p>一般树的叶子判断是 <code>not node.children</code>；二叉树的空结点判断是 <code>not node</code>，叶子判断通常是 <code>node.left is None and node.right is None</code>。两者不要混用。</p>
+<h3>BST 退化</h3>
+<p>依次插入有序序列 <code>1, 2, 3, 4, 5</code> 会形成右链，查找 5 需要接近 <code>O(n)</code> 步。有序插入是裸 BST 的典型雷区；要防退化用平衡 BST，例如 AVL 或红黑树。</p>
+<h3>代码</h3>
+<p>普通树和高度：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.children = []
+
+def height(node):
+    if not node.children:
+        return 0
+    return 1 + max(height(child) for child in node.children)
+</code></pre>
+<p>二叉树结点：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+</code></pre>
+<p>三种递归遍历：</p>
+<pre><code class="language-python">def preorder(node):
+    if not node:
+        return
+    print(node.val, end=&quot; &quot;)
+    preorder(node.left)
+    preorder(node.right)
+
+def inorder(node):
+    if not node:
+        return
+    inorder(node.left)
+    print(node.val, end=&quot; &quot;)
+    inorder(node.right)
+
+def postorder(node):
+    if not node:
+        return
+    postorder(node.left)
+    postorder(node.right)
+    print(node.val, end=&quot; &quot;)
+</code></pre>
+<p>显式栈版遍历：</p>
+<pre><code class="language-python">def preorder_stack(root):
+    if not root:
+        return
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        print(node.val, end=&quot; &quot;)
+        if node.right:
+            stack.append(node.right)
+        if node.left:
+            stack.append(node.left)
+
+def inorder_stack(root):
+    stack, node = [], root
+    while stack or node:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        print(node.val, end=&quot; &quot;)
+        node = node.right
+
+def postorder_stack(root):
+    if not root:
+        return
+    s1, s2 = [root], []
+    while s1:
+        node = s1.pop()
+        s2.append(node)
+        if node.left:
+            s1.append(node.left)
+        if node.right:
+            s1.append(node.right)
+    while s2:
+        print(s2.pop().val, end=&quot; &quot;)
+</code></pre>
+<p>层序遍历：</p>
+<pre><code class="language-python">from collections import deque
+
+def level_order(root):
+    if not root:
+        return
+    q = deque([root])
+    while q:
+        node = q.popleft()
+        print(node.val, end=&quot; &quot;)
+        if node.left:
+            q.append(node.left)
+        if node.right:
+            q.append(node.right)
+</code></pre>
+<p>结点数和叶子数：</p>
+<pre><code class="language-python">def count_nodes(node):
+    if not node:
+        return 0
+    return 1 + count_nodes(node.left) + count_nodes(node.right)
+
+def count_leaves(node):
+    if not node:
+        return 0
+    if not node.left and not node.right:
+        return 1
+    return count_leaves(node.left) + count_leaves(node.right)
+</code></pre>
+<p>BST 查找、插入、删除：</p>
+<pre><code class="language-python">def search(root, val):
+    if not root:
+        return False
+    if root.val == val:
+        return True
+    if val &lt; root.val:
+        return search(root.left, val)
+    return search(root.right, val)
+
+def insert(root, val):
+    if not root:
+        return TreeNode(val)
+    if val &lt; root.val:
+        root.left = insert(root.left, val)
+    else:
+        root.right = insert(root.right, val)
+    return root
+
+def delete(root, val):
+    if not root:
+        return None
+    if val &lt; root.val:
+        root.left = delete(root.left, val)
+    elif val &gt; root.val:
+        root.right = delete(root.right, val)
+    else:
+        if not root.left:
+            return root.right
+        if not root.right:
+            return root.left
+        succ = root.right
+        while succ.left:
+            succ = succ.left
+        root.val = succ.val
+        root.right = delete(root.right, succ.val)
+    return root
+</code></pre>
+<h2>W12 树的应用</h2>
+<h3>核心思想</h3>
+<p>BST 有序插入会退化，所以用平衡 BST 或红黑树防退化。哈夫曼树用于前缀压缩。堆是优先队列的底层结构，用数组表示完全二叉树。BST 还可以封装成可迭代集合。</p>
+<h3>知识点</h3>
+<ul>
+<li>平衡二叉树的核心是左右子树高度差很小。</li>
+<li>右旋用于左子树过重；左旋用于右子树过重。旋转保持中序不变。</li>
+<li>AVL 更严格，查找更快，调整更频繁；红黑树更宽松，插入删除更友好。</li>
+<li>小根堆用数组层序存储完全二叉树，只保证父子关系，不保证兄弟关系，也不保证全局有序。</li>
+<li>0-based 数组堆的下标公式：<code>parent=(i-1)//2</code>，<code>left=2*i+1</code>，<code>right=2*i+2</code>。</li>
+<li><code>heapify</code> 从最后一个非叶子结点 <code>n//2-1</code> 自底向上 <code>sift_down</code>，不是从根扫到尾。</li>
+<li>哈夫曼树每次合并权重最小的两棵，左 0 右 1，只给叶子编码，目标是 WPL 最小。</li>
+<li><code>yield</code> 让函数变成生成器，<code>yield from</code> 转交子生成器输出。</li>
+<li><code>BSTSet</code> 用 <code>__contains__</code> 支持 <code>in</code>，用 <code>__iter__</code> 支持 <code>for</code>，用 <code>__len__</code> 支持 <code>len()</code>。</li>
+</ul>
+<h3>代码</h3>
+<p>小根堆下沉：</p>
+<pre><code class="language-python">def sift_down(heap, i, n):
+    smallest = i
+    left = 2 * i + 1
+    right = 2 * i + 2
+    if left &lt; n and heap[left] &lt; heap[smallest]:
+        smallest = left
+    if right &lt; n and heap[right] &lt; heap[smallest]:
+        smallest = right
+    if smallest != i:
+        heap[i], heap[smallest] = heap[smallest], heap[i]
+        sift_down(heap, smallest, n)
+
+def heapify(arr):
+    n = len(arr)
+    for i in range(n // 2 - 1, -1, -1):
+        sift_down(arr, i, n)
+</code></pre>
+<p><code>heapq</code> 基础：</p>
+<pre><code class="language-python">import heapq
+
+pq = []
+heapq.heappush(pq, 3)
+heapq.heappush(pq, 1)
+heapq.heappush(pq, 2)
+print(heapq.heappop(pq))
+
+data = [3, 1, 2]
+heapq.heapify(data)
+</code></pre>
+<p>哈夫曼树：</p>
+<pre><code class="language-python">import heapq
+
+def build_huffman(freqs):
+    heap = [[w, [sym]] for sym, w in freqs.items()]
+    heapq.heapify(heap)
+    while len(heap) &gt; 1:
+        a = heapq.heappop(heap)
+        b = heapq.heappop(heap)
+        merged = [a[0] + b[0], a[1] + b[1]]
+        heapq.heappush(heap, merged)
+    return heap[0]
+</code></pre>
+<p>BST 集合和生成器：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+
+def insert(root, val):
+    if not root:
+        return TreeNode(val)
+    if val &lt; root.val:
+        root.left = insert(root.left, val)
+    else:
+        root.right = insert(root.right, val)
+    return root
+
+def search(root, val):
+    if not root:
+        return False
+    if root.val == val:
+        return True
+    if val &lt; root.val:
+        return search(root.left, val)
+    return search(root.right, val)
+
+def count_nodes(node):
+    if not node:
+        return 0
+    return 1 + count_nodes(node.left) + count_nodes(node.right)
+
+def inorder_gen(node):
+    if not node:
+        return
+    yield from inorder_gen(node.left)
+    yield node.val
+    yield from inorder_gen(node.right)
+
+class BSTSet:
+    def __init__(self):
+        self.root = None
+
+    def add(self, val):
+        self.root = insert(self.root, val)
+
+    def __contains__(self, val):
+        return search(self.root, val)
+
+    def __iter__(self):
+        yield from inorder_gen(self.root)
+
+    def __len__(self):
+        return count_nodes(self.root)
+</code></pre>
+<p>生成器小例子：</p>
+<pre><code class="language-python">def count_up(n):
+    i = 0
+    while i &lt; n:
+        yield i
+        i += 1
+</code></pre>
+<h2>快速复习</h2>
+<ul>
+<li>栈：LIFO，<code>list</code> + <code>append/pop</code>。</li>
+<li>队列：FIFO，<code>deque</code> + <code>append/popleft</code>。</li>
+<li>固定容量缓冲：循环队列，<code>read/write % capacity</code>。</li>
+<li>滑动窗口最值：单调 <code>deque</code>。</li>
+<li>优先队列：<code>heapq</code>，小根堆。</li>
+<li>多路归并：<code>heapq.merge(*runs)</code>。</li>
+<li>有序集合：BST 中序遍历。</li>
+<li>压缩：哈夫曼树，取最小两棵合并。</li>
+<li>平衡树：旋转保持中序不变。</li>
+</ul>
