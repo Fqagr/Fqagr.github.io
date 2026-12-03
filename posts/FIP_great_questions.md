@@ -1,9 +1,9 @@
 ---
 title: FIP 精选题
-date: 2026-11-05
+date: 2026-12-03
 category: notes
 subject: python
-summary: FIP期中及之前易错知识点题目汇总
+summary: FIP易错知识点题目汇总持续更新
 ---
 
 
@@ -220,6 +220,13 @@ print(not st or st[-1] == '(')
 ```python
 print(int(-3.5))
 ```
+
+### 22. `a.pop(i)`在弹出值的同时也会返回对应的值
+即`return a.pop(i)`是合法的
+
+### 23. `for`的语法糖
+`min_i = i if d < min_d else min_i`
+注意一定要有**else**
 
 ## 参考答案
 
