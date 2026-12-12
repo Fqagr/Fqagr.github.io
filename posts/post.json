@@ -1,5 +1,13 @@
 [
   {
+    "file": "搜索与回溯.md",
+    "title": "搜索与回溯 Search and Backtracking",
+    "date": "2026-12-09",
+    "category": "notes",
+    "summary": "搜索算法，dfs，bfs，洛谷题目整理",
+    "subject": "dsa"
+  },
+  {
     "file": "FIP_great_questions.md",
     "title": "FIP 精选题",
     "date": "2026-12-03",

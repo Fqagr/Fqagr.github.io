@@ -1,0 +1,141 @@
+<h2>搜索初步认识</h2>
+<blockquote>
+<p>从起点开始，逐渐扩大寻找范围，直到找到需要的答案为止。<br />
+严格来说，搜索算法也算是一种暴力枚举策略，但是其算法特性决定了效率比直接的枚举所有答&gt; 案要高，因为搜索可以跳过一些无效状态，降低问题规模。在算法竞赛中，如果选手无法找到一&gt; 种高效求解的方法（比如贪心、递推、动态规划、公式推导等），使用搜索也可以解决一些规模&gt; 较小的情况；而有的任务就是必须使用搜索来完成，因此这是相当重要的策略。</p>
+</blockquote>
+<h2>P1219 [USACO1.5] 八皇后 Checker Challenge</h2>
+<h3>题目描述</h3>
+<p>一个的 <span class="arithmatex">\(6 \times 6\)</span> 的跳棋棋盘，有六个棋子被放置在棋盘上，使得每行、每列有且只有一个，每条对角线（包括两条主对角线的所有平行线）上至多有一个棋子。</p>
+<p>上面的布局可以用序列 <span class="arithmatex">\(2\ 4\ 6\ 1\ 3\ 5\)</span> 来描述，第 <span class="arithmatex">\(i\)</span> 个数字表示在第 <span class="arithmatex">\(i\)</span> 行的相应位置有一个棋子，如下：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">行号</th>
+<th style="text-align: center;"><span class="arithmatex">\(1\)</span></th>
+<th style="text-align: center;"><span class="arithmatex">\(2\)</span></th>
+<th style="text-align: center;"><span class="arithmatex">\(3\)</span></th>
+<th style="text-align: center;"><span class="arithmatex">\(4\)</span></th>
+<th style="text-align: center;"><span class="arithmatex">\(5\)</span></th>
+<th style="text-align: center;"><span class="arithmatex">\(6\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">列号</td>
+<td style="text-align: center;"><span class="arithmatex">\(2\)</span></td>
+<td style="text-align: center;"><span class="arithmatex">\(4\)</span></td>
+<td style="text-align: center;"><span class="arithmatex">\(6\)</span></td>
+<td style="text-align: center;"><span class="arithmatex">\(1\)</span></td>
+<td style="text-align: center;"><span class="arithmatex">\(3\)</span></td>
+<td style="text-align: center;"><span class="arithmatex">\(5\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>这只是棋子放置的一个解。请编一个程序找出所有棋子放置的解。<br />
+并把它们以上面的序列方法输出，解按字典顺序排列。<br />
+请输出前 <span class="arithmatex">\(3\)</span> 个解。最后一行是解的总个数。</p>
+<h3>输入格式</h3>
+<p>一行一个正整数 <span class="arithmatex">\(n\)</span>，表示棋盘是 <span class="arithmatex">\(n \times n\)</span> 大小的。</p>
+<h3>输出格式</h3>
+<p>前三行为前三个解，每个解的两个数字之间用一个空格隔开。第四行只有一个数字，表示解的总数。</p>
+<h3>输入输出样例 #1</h3>
+<h4>输入 #1</h4>
+<pre><code>6
+
+</code></pre>
+<h4>输出 #1</h4>
+<pre><code>2 4 6 1 3 5
+3 6 2 5 1 4
+4 1 5 2 6 3
+4
+
+</code></pre>
+<h3>说明/提示</h3>
+<h4>数据范围</h4>
+<p>对于 <span class="arithmatex">\(100\%\)</span> 的数据，<span class="arithmatex">\(6 \le n \le 13\)</span>。</p>
+<p>题目翻译来自NOCOW。</p>
+<p>USACO Training Section 1.5</p>
+<h3>AC code</h3>
+<pre><code class="language-cpp">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+const int OFFSET=12;// 偏移量，防止副对角线上下标为负
+int cols[30],diag1[30],diag2[30];//列，主对角线，副对角线
+int n;
+int cnt=0;//解的个数
+vector&lt;int&gt; queen;//记录每一行queen的位置
+vector&lt;vector&lt;int&gt;&gt; ans;
+void dfs(int row){//row:将要填写第row行
+    if(row==n+1){
+        cnt++;
+        if(cnt&lt;=3){
+            ans.push_back(queen);
+        }
+        return;
+    }
+    for(int col=1;col&lt;=n;col++){
+        if(cols[col]==0 &amp;&amp; diag1[row-col+OFFSET]==0 &amp;&amp; diag2[row+col]==0){
+            //标记 加入
+            cols[col]=1;
+            diag1[row-col+OFFSET]=1;
+            diag2[row+col]=1;
+            queen.push_back(col);
+            //继续递归
+            dfs(row+1);
+            //撤销 回溯
+            //因为能走到这一步说明要么找到解法，
+            //要么有一步怎么走都不行，就需要取消这一步的操作去看下一列
+            //也就是for循环的下一个
+            cols[col]=0;
+            diag1[row-col+OFFSET]=0;
+            diag2[row+col]=0;
+            queen.pop_back();
+        }
+    }
+}
+
+
+int main(){
+    cin&gt;&gt;n;
+    dfs(1);
+    for (const auto &amp;sol : ans) {
+        for (int x : sol) {
+            cout &lt;&lt; x &lt;&lt; ' ';
+        }
+        cout &lt;&lt; endl;
+    }
+    cout&lt;&lt;cnt;
+    return 0;
+}
+
+
+</code></pre>
+<pre><code class="language-python">def n_queens(n):
+    queen=[]
+    ans=[]
+
+    def valid(row,col):
+        for pr,pc in enumerate(queen):
+            if col==pc or (pr+pc)==(row+col) or (pr-pc)==(row-col):
+                return False
+        return True
+
+    def dfs(i):#准备填第i+1行
+        if i==n:
+            ans.append(queen[:]) 
+            #queen进行切片拷贝，否则后来修改都是直接在ans中的queen修改
+            return 
+        for j in range(n):
+            if valid(i,j):
+                queen.append(j)
+                dfs(i+1)
+                queen.pop()
+
+    dfs(0)
+
+    return ans
+n = int(input())
+ans = n_queens(n)
+print(len(ans))
+for columns in ans:
+    print(*columns)
+</code></pre>
