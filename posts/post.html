@@ -55,6 +55,7 @@
       .toc a.toc-h3 { padding-left: 1rem; font-size: 0.8rem; }
     }
   </style>
+  <script defer src="../shortcut.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -66,6 +67,7 @@
         <a href="../notes.html"><span class="zh">学习笔记与感悟</span><span class="en">Notes</span></a>
         <a href="../library.html"><span class="zh">图书馆</span><span class="en">Library</span></a>
         <a href="../about.html"><span class="zh">关于</span><span class="en">About</span></a>
+        <a href="../timeline.html"><span class="zh">时间轴 / 搜索</span><span class="en">Timeline · Ctrl K</span></a>
       </div>
     </nav>
   </header>
@@ -145,7 +147,10 @@
       }
 
       function renderMarkdownFallback() {
-        fetch(file)
+        metaPromise.then(function (item) {
+          if (!item.source || !item.source.endsWith(".md")) throw new Error("未找到文章，请稍后刷新");
+          return fetch(item.source.split("/").map(encodeURIComponent).join("/"));
+        })
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.text();
@@ -161,7 +166,13 @@
               text = text.slice(metaMatch[0].length);
             }
             box.innerHTML = marked.parse(text);
-            finish(meta);
+            metaPromise.then(function (item) {
+              const base = new URL(item.source.split("/").map(encodeURIComponent).join("/"), location.href);
+              box.querySelectorAll("img[src]").forEach(img => {
+                img.src = new URL(img.getAttribute("src"), base).href;
+              });
+              finish(meta);
+            });
           })
           .catch(function (err) {
             box.innerHTML = '<p class="md-error">文章加载失败：' + err.message + '。</p>';
@@ -177,7 +188,7 @@
         })
         .catch(function () { return {}; });
 
-      fetch("html/" + file.replace(/\.md$/, ".html"))
+      fetch("html/" + encodeURIComponent(file.replace(/\.md$/, ".html")))
         .then(function (res) {
           if (!res.ok) throw new Error("no prerendered html");
           return res.text();
@@ -186,6 +197,7 @@
           return metaPromise.then(function (meta) {
             box.innerHTML = html;
             finish(meta);
+
           });
         })
         .catch(renderMarkdownFallback);

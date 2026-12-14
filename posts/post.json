@@ -1,175 +1,198 @@
 [
   {
     "file": "12.11云创-任帅讲座review.md",
+    "source": "reviews/reflections/12.11云创-任帅讲座review.md",
+    "summary": "创新十悟-Aha moment",
     "title": "12.11-云创-任帅：创新十悟",
     "date": "2026-12-12",
-    "category": "reviews",
-    "summary": "创新十悟-Aha moment"
+    "category": "reviews"
   },
   {
     "file": "搜索与回溯.md",
+    "source": "notes/dsa/搜索与回溯.ipynb",
+    "summary": "搜索算法，dfs，bfs，洛谷题目整理",
     "title": "搜索与回溯 Search and Backtracking",
     "date": "2026-12-09",
     "category": "notes",
-    "summary": "搜索算法，dfs，bfs，洛谷题目整理",
     "subject": "dsa"
   },
   {
     "file": "FIP_great_questions.md",
+    "source": "notes/python/FIP_great_questions.md",
+    "summary": "FIP易错知识点题目汇总持续更新",
     "title": "FIP 精选题",
     "date": "2026-12-03",
     "category": "notes",
-    "summary": "FIP易错知识点题目汇总持续更新",
     "subject": "python"
   },
   {
     "file": "FIP-W9-W12.md",
+    "source": "notes/python/FIP-W9-W12.md",
+    "summary": "FIP W9-W12 复习讲义",
     "title": "FIP W9-W12 复习讲义",
     "date": "2026-11-29",
     "category": "notes",
-    "summary": "FIP W9-W12 复习讲义",
     "subject": "python"
   },
   {
     "file": "Missing-Semester.md",
+    "source": "notes/others/Missing-Semester.md",
+    "summary": "CS中遗失的知识内容，持续更新",
     "title": "Missing Semester",
     "date": "2026-11-28",
-    "category": "notes",
-    "summary": "CS中遗失的知识内容，持续更新"
+    "category": "notes"
   },
   {
     "file": "树.md",
+    "source": "notes/python/树.ipynb",
+    "summary": "树相关知识及题目、代码",
     "title": "树",
     "date": "2026-11-26",
     "category": "notes",
-    "summary": "树相关知识及题目、代码",
     "subject": "python"
   },
   {
     "file": "月（周？）总结.md",
+    "source": "reviews/reflections/月（周？）总结.md",
+    "summary": "10.26-11.22 月总结",
     "title": "10.26-11.22 月（周？）总结",
     "date": "2026-11-23",
-    "category": "reviews",
-    "summary": "10.26-11.22 月总结"
+    "category": "reviews"
   },
   {
     "file": "位运算及其他性质.md",
+    "source": "notes/cs-basics/位运算及其他性质.md",
+    "summary": "位、字节、进制、补码与浮点数存储原理，以及位运算技巧速查。",
     "title": "位运算与计算机数字存储",
     "date": "2026-11-22",
     "category": "notes",
-    "summary": "位、字节、进制、补码与浮点数存储原理，以及位运算技巧速查。",
     "subject": "cs-basics"
   },
   {
     "file": "贪心.md",
+    "source": "notes/dsa/贪心.ipynb",
+    "summary": "贪心算法，洛谷题目整理",
     "title": "Algorithm · 贪心",
     "date": "2026-11-22",
     "category": "notes",
-    "summary": "贪心算法，洛谷题目整理",
     "subject": "dsa"
   },
   {
     "file": "dairy6.md",
+    "source": "reviews/diary/dairy6.md",
+    "summary": "补上前两天的日记",
     "title": "Diary of 19,20,21/11/2026",
     "date": "2026-11-21",
-    "category": "reviews",
-    "summary": "补上前两天的日记"
+    "category": "reviews"
   },
   {
     "file": "numpy.md",
+    "source": "notes/python/numpy.md",
+    "summary": "FIP W10 Question and broadcast",
     "title": "NumPy 知识点总结",
     "date": "2026-11-18",
     "category": "notes",
-    "summary": "FIP W10 Question and broadcast",
     "subject": "python"
   },
   {
     "file": "线代结论-8u提供.md",
+    "source": "notes/linear-algebra/线代结论-8u提供.md",
+    "summary": "8u提供的有用资源",
     "title": "《线性代数》（第2版，黄正达）前三章习题二级结论整理",
     "date": "2026-11-07",
     "category": "notes",
-    "summary": "8u提供的有用资源",
     "subject": "linear-algebra"
   },
   {
     "file": "dairy5.md",
+    "source": "reviews/diary/dairy5.md",
+    "summary": "lznb！！！",
     "title": "Diary of 03/11/2026 in ZJU",
     "date": "2026-11-03",
-    "category": "reviews",
-    "summary": "lznb！！！"
+    "category": "reviews"
   },
   {
     "file": "FIP.md",
+    "source": "notes/python/FIP.md",
+    "summary": "期中笔记整理",
     "title": "FIP W1-W8 复习讲义",
     "date": "2026-11-02",
     "category": "notes",
-    "summary": "期中笔记整理",
     "subject": "python"
   },
   {
     "file": "dairy4.md",
+    "source": "reviews/diary/dairy4.md",
+    "summary": "如听仙乐耳暂明",
     "title": "Diary of 02/11/2026 in ZJU",
     "date": "2026-11-02",
-    "category": "reviews",
-    "summary": "如听仙乐耳暂明"
+    "category": "reviews"
   },
   {
     "file": "reviews1.md",
+    "source": "reviews/reflections/reviews1.md",
+    "summary": "周总结复盘",
     "title": "秋学期W6周总结",
     "date": "2026-10-26",
-    "category": "reviews",
-    "summary": "周总结复盘"
-  },
-  {
-    "file": "dairy3.md",
-    "title": "Diary of 23/10/2026 in ZJU",
-    "date": "2026-10-23",
-    "category": "reviews",
-    "summary": "雨夜堕落行"
+    "category": "reviews"
   },
   {
     "file": "排序sort.md",
+    "source": "notes/dsa/排序sort.md",
+    "summary": "桶排序、选择、冒泡、插入、快速排序与三路快排的原理、代码与复杂度对比。",
     "title": "Algorithm · Sort 排序",
     "date": "2026-10-23",
     "category": "notes",
-    "summary": "桶排序、选择、冒泡、插入、快速排序与三路快排的原理、代码与复杂度对比。",
     "subject": "dsa"
   },
   {
+    "file": "dairy3.md",
+    "source": "reviews/diary/dairy3.md",
+    "summary": "雨夜堕落行",
+    "title": "Diary of 23/10/2026 in ZJU",
+    "date": "2026-10-23",
+    "category": "reviews"
+  },
+  {
     "file": "FIP-W6作业整理.md",
+    "source": "notes/python/FIP-W6作业整理.md",
+    "summary": "作业整理",
     "title": "FIP-W6作业整理",
     "date": "2026-10-22",
     "category": "notes",
-    "summary": "作业整理",
     "subject": "python"
   },
   {
-    "file": "dairy2.md",
-    "title": "Diary of 21/10/2026 in ZJU",
-    "date": "2026-10-21",
-    "category": "reviews",
-    "summary": "又是忙碌的一天~"
-  },
-  {
     "file": "微积分小测.md",
+    "source": "notes/calculus/微积分小测.md",
+    "summary": "精选题目整理",
     "title": "2026/10/21 大一秋冬上学期微积分第一次小测精选题目整理",
     "date": "2026-10-21",
     "category": "notes",
-    "summary": "精选题目整理",
     "subject": "calculus"
   },
   {
+    "file": "dairy2.md",
+    "source": "reviews/diary/dairy2.md",
+    "summary": "又是忙碌的一天~",
+    "title": "Diary of 21/10/2026 in ZJU",
+    "date": "2026-10-21",
+    "category": "reviews"
+  },
+  {
     "file": "AI学习规划.md",
+    "source": "notes/others/AI学习规划.md",
+    "summary": "浙江大学人工智能专业 · 大一到大二学习路线（必须严格执行！！！）。",
     "title": "AI 学习规划",
     "date": "2026-10-19",
-    "category": "notes",
-    "summary": "浙江大学人工智能专业 · 大一到大二学习路线（必须严格执行！！！）。"
+    "category": "notes"
   },
   {
     "file": "dairy1.md",
+    "source": "reviews/diary/dairy1.md",
+    "summary": "第一次写日记~",
     "title": "Diary of 19/10/2026 in ZJU",
     "date": "2026-10-19",
-    "category": "reviews",
-    "summary": "第一次写日记~"
+    "category": "reviews"
   }
 ]

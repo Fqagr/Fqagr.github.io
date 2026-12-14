@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fq丶blog — 记录与思考</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="shortcut.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -16,6 +17,7 @@
         <a href="notes.html"><span class="zh">学习笔记与感悟</span><span class="en">Notes</span></a>
         <a href="library.html"><span class="zh">图书馆</span><span class="en">Library</span></a>
         <a href="about.html"><span class="zh">关于</span><span class="en">About</span></a>
+        <a href="timeline.html"><span class="zh">时间轴 / 搜索</span><span class="en">Timeline · Ctrl K</span></a>
       </div>
     </nav>
   </header>
@@ -66,7 +68,7 @@
       .then(r => r.json())
       .then(posts => {
         document.getElementById("recent-list").innerHTML = posts.slice(0, 3).map(p => `
-          <a class="recent-item" href="posts/post.html?md=${p.file}">
+          <a class="recent-item" href="posts/post.html?md=${encodeURIComponent(p.file)}">
             <span class="date">${p.date.replaceAll("-", ".")}</span>
             <div><h3>${p.title}</h3><p>${p.summary}</p></div>
           </a>`).join("");

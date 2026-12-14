@@ -1,0 +1,10 @@
+{
+  "files.exclude": {
+    "posts/html": true,
+    "posts/post.json": true,
+    "posts/search.json": true
+  },
+  "markdown.copyFiles.destination": {
+    "/posts/**/*.md": "img/${documentBaseName}/"
+  }
+}

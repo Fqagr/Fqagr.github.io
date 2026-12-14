@@ -18,4 +18,4 @@ lznb<br>
 [ac08]
 
 
-![lznb,配速7分！](img/run_in_7.png)
+![lznb,配速7分！](img/dairy5/run_in_7.png)
