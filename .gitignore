@@ -1,4 +1,6 @@
-# Keep personal books out of the public blog
+# Only explicitly named library files are public
 *.[eE][pP][uU][bB]
 *.[pP][dD][fF]
+!library/*/book.epub
+!library/*/book.pdf
 __pycache__/

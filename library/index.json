@@ -6,7 +6,8 @@
     "author": "尤瓦尔·赫拉利",
     "status": "在读",
     "order": 0,
-    "format": "epub"
+    "format": "epub",
+    "file": "book.epub"
   },
   {
     "id": "Cosmos",
@@ -15,7 +16,8 @@
     "author": "Carl Sagan",
     "status": "计划阅读",
     "order": 1,
-    "format": "epub"
+    "format": "epub",
+    "file": "book.epub"
   },
   {
     "id": "数学之美",

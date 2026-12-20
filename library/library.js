@@ -27,7 +27,7 @@ function shelf(books) {
         image.alt = b.title;
         image.onload = () => cover.replaceChildren(image);
       }
-      a.append(cover,make("div",b.status + "　·　" + b.notes.length + " 篇思考","caption"));
+      a.append(cover,make("div",b.status + (b.file ? " · 在线阅读" : "") + " · " + b.notes.length + " 篇思考","caption"));
       card.append(a);
       for (const n of notes) {
         const hit = make("a","↳ " + n.title,"hit");
@@ -156,7 +156,7 @@ async function jump(pos) {
     $("pageNo").value=index+1;
     $("pageNo").disabled=false;
 
-    message((pos.block!=null && !target) ? "找不到对应段落，请核对版本。" : "仅在本机阅读 · "+chapter());
+    message((pos.block!=null && !target) ? "找不到对应段落，请核对版本。" : "进度保存在此浏览器 · "+chapter());
     track();
     renderNotes();
     pending=null;
@@ -166,13 +166,26 @@ $("file").onchange = async e => {
   const f=e.target.files[0];
   if (!f) return;
   e.target.value="";
-  message("正在本地解析…");
+  await openBook(f);
+};
+let opening = 0;
+async function openBook(local) {
+  const attempt = ++opening;
+  message(local ? "正在本地解析…" : "正在加载在线电子书…");
   try {
+    let f = local;
+    if (!f) {
+      const response = await fetch("library/" + encodeURIComponent(book.id) + "/" + encodeURIComponent(book.file));
+      if (!response.ok) throw Error("HTTP " + response.status + "，也可以选择本地文件");
+      f = new File([await response.blob()], book.file, {lastModified:0});
+    }
     const bytes=new Uint8Array(await f.arrayBuffer());
     const next=await (/\.pdf$/i.test(f.name)?pdf:epub)(bytes);
+    if (attempt !== opening) { next.clear(); return; }
     doc?.clear();
     doc=next;
     key="fq.read."+book.id+"."+f.size+"."+f.lastModified;
+    $("title").textContent=book.title+(local ? " · 本地" : " · 在线");
     let saved;
     try { saved=JSON.parse(localStorage.getItem(key)); } catch {}
     zoom=saved?.zoom || 1;
@@ -188,8 +201,8 @@ $("file").onchange = async e => {
     mode=pending?"all":"near";
     if (pending && ((next.page && pending.page) || (next.chapter && pending.anchor))) locate(pending);
     else await jump(saved || {index:0});
-  } catch(err) { message("打开失败，请检查文件格式和版本。"+err.message); }
-};
+  } catch(err) { if (attempt === opening) message("打开失败，请检查文件格式和版本。"+err.message); }
+}
 $("pageNo").onchange=e=>jump({index:Number(e.target.value)-1});
 $("prev").onclick=()=>jump({index:index-1});
 $("next").onclick=()=>jump({index:index+1});
@@ -226,5 +239,6 @@ try {
     pending=book.notes.find(n=>n.id===params.get("note"));
     if (pending) $("search").value=pending.title;
     renderNotes();
+    if (book.file) await openBook();
   }
 } catch { $("shelf").textContent="无法读取书架，请刷新重试。"; }

@@ -3,5 +3,6 @@
   "author": "Carl Sagan",
   "status": "计划阅读",
   "order": 1,
-  "format": "epub"
+  "format": "epub",
+  "file": "book.epub"
 }
