@@ -28,8 +28,8 @@
 #reader button:hover,#reader .chosen,.picked {background:#f7eadb;color:#91421f}
 #reader button:disabled {opacity:.45;cursor:default}
 #reader .open {color:white;background:var(--accent)}
-.columns {display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr) minmax(235px,1.35fr);gap:20px}
-.columns aside,#paper {height:72vh;overflow:auto;overflow-wrap:anywhere}
+.columns {display:grid;grid-template-columns:minmax(130px,15fr) minmax(0,65fr) minmax(184px,20fr);gap:16px}
+.columns aside,#paper {height:76vh;overflow:auto;overflow-wrap:anywhere}
 #toc button {display:block;width:100%;border:none;text-align:left;margin:3px 0}
 #paper {background:#faf8f2;border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column}
 .turn {justify-content:center;padding:8px;border-bottom:1px solid var(--border);font-size:14px}
@@ -46,6 +46,17 @@
 #notes h2 {font-size:15px;margin-top:1em}
 #notes ul,#notes ol {padding-left:1.3em}
 #reader:not([hidden]) ~ footer {display:none}
+@media(min-width:901px){
+  #reader aside h2 {font-size:1rem}
+  #reader aside button,#reader #search,#notes {font-size:13px}
+  #reader aside button {padding:5px 7px}
+  #reader .tabs {gap:5px}
+}
+.read-progress {display:flex;align-items:center;gap:10px;color:var(--muted);font:12px/1.6 Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:5px}
+.read-progress progress {appearance:none;flex:1;width:0;height:5px;border:none;border-radius:6px;overflow:hidden;background:var(--border);accent-color:var(--accent)}
+.read-progress progress::-webkit-progress-bar {background:var(--border)}
+.read-progress progress::-webkit-progress-value {background:var(--accent);border-radius:6px}
+.read-progress progress::-moz-progress-bar {background:var(--accent);border-radius:6px}
 @media(max-width:900px){
 .columns {grid-template-columns:1fr}
 .columns aside {height:auto}

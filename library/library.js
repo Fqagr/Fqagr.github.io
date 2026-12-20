@@ -8,6 +8,23 @@ const make = (tag, text, cls) => {
 };
 const matches = (n, q) => [n.title,n.chapter,n.date,n.text,...n.tags].join(" ").toLowerCase().includes(q);
 const link = (b,n) => "?book=" + encodeURIComponent(b.id) + (n ? "&note=" + encodeURIComponent(n.id) : "");
+const progressKey = id => "fq.progress." + id;
+function progressRow(book) {
+  const row = make("div", null, "read-progress");
+  const bar = make("progress");
+  bar.max = 100;
+  bar.setAttribute("aria-label", book.title + "阅读进度");
+  bar.value = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(progressKey(book.id)));
+    if (saved) {
+      bar.value = saved.percent;
+      row.title = saved.position;
+    }
+  } catch { /* Storage may be unavailable in private browsing. */ }
+  row.append(bar, make("span", bar.value + "%"));
+  return row;
+}
 function shelf(books) {
   const draw = () => {
     const q = $("find").value.trim().toLowerCase();
@@ -28,6 +45,7 @@ function shelf(books) {
         image.onload = () => cover.replaceChildren(image);
       }
       a.append(cover,make("div",b.status + (b.file ? " · 在线阅读" : "") + " · " + b.notes.length + " 篇思考","caption"));
+      a.append(progressRow(b));
       card.append(a);
       for (const n of notes) {
         const hit = make("a","↳ " + n.title,"hit");
@@ -39,6 +57,10 @@ function shelf(books) {
     if (!$("shelf").children.length) $("shelf").textContent = "没有找到匹配的书或笔记。";
   };
   $("find").oninput = draw;
+  window.addEventListener("pageshow", e => { if (e.persisted) draw(); });
+  window.addEventListener("storage", e => {
+    if (!e.key || e.key.startsWith("fq.progress.")) draw();
+  });
   draw();
 }
 
@@ -114,7 +136,15 @@ function track() {
   current = seen[0] ?? 0;
   blocks.forEach((el,i)=>{ if (!seen.includes(i)) el.classList.remove("picked"); });
   if (next.join()!==visible.join()) { visible=next; if (mode==="near") renderNotes(); }
-  try { localStorage.setItem(key,JSON.stringify({index,scroll:text.scrollTop,zoom})); }
+  // EPUB spine items vary in length, so this is an estimate of the current position.
+  const range = text.scrollHeight - text.clientHeight;
+  const fraction = range > 1 ? Math.max(0, Math.min(1, text.scrollTop / range)) : 1;
+  const percent = Math.floor(100 * (index + fraction) / doc.count);
+  const position = (index + 1) + " / " + doc.count + (doc.page ? " 页" : " 节");
+  try {
+    localStorage.setItem(key,JSON.stringify({index,scroll:text.scrollTop,zoom}));
+    localStorage.setItem(progressKey(book.id), JSON.stringify({percent,position}));
+  }
   catch { message("浏览器未允许保存阅读进度。"); }
 }
 text.onscroll = track;
