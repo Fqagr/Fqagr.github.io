@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>图书馆 | Fq丶blog</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="library/library.css">
+  <script defer src="shortcut.js"></script>
+  <script type="module" src="library/library.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -16,24 +19,45 @@
         <a href="notes.html"><span class="zh">学习笔记与感悟</span><span class="en">Notes</span></a>
         <a href="library.html" class="active"><span class="zh">图书馆</span><span class="en">Library</span></a>
         <a href="about.html"><span class="zh">关于</span><span class="en">About</span></a>
+        <a href="timeline.html"><span class="zh">时间轴 / 搜索</span><span class="en">Timeline · Ctrl K</span></a>
       </div>
     </nav>
   </header>
 
-  <main class="page">
+  <main class="page" id="home">
     <h1 class="mono-head">library/</h1>
-    <p class="page-sub">收藏值得阅读的图书，点开即可阅读。</p>
-    <!-- 添加电子书：把 books/书名.pdf 放进 books 文件夹，然后按下面的格式添加一张卡片：
-    <a class="book" href="books/书名.pdf" target="_blank">
-      <span class="tag">分类（如：在读 / 读完 / 计划）</span>
-      <h3>《书名》</h3>
-      <p>一句话介绍这本书。</p>
+    <p class="page-sub">收藏想读的书，记录阅读与思考的方法。</p>
+    <a class="book" href="posts/post.html?md=reading-practice.md">
+      <span class="tag">阅读计划 · 每天 30 分钟</span>
+      <h3>从读懂一个观点到讲清一个问题</h3>
+      <p>把书里的概念用到新问题上。附每日练习、面试追问和笔记模板。</p>
     </a>
-    -->
+    <div class="shelfhead"><h2>我的书架</h2><input type="search" id="find" placeholder="搜书名、作者或思考…" aria-label="搜索书架"></div>
+    <div id="shelf"></div>
   </main>
-
-  <footer class="site-footer">
-    <p>© 2026 Fq丶blog · Powered by GitHub Pages</p>
-  </footer>
+  <main id="reader" hidden>
+    <div class="tools">
+      <a href="library.html">← 书架</a><strong id="title"></strong>
+      <label class="open">打开本地电子书<input class="localfile" type="file" accept=".epub,.pdf" id="file"></label>
+      <button id="copy" disabled>复制笔记模板</button>
+    </div>
+    <p id="msg" role="status"></p>
+    <div class="columns">
+      <aside id="left"><h2>目录</h2><div id="toc">打开电子书后显示</div></aside>
+      <section id="paper">
+        <div class="turn"><button id="prev">←</button><input id="pageNo" aria-label="跳至页或节" type="number" min="1" disabled><span id="where"></span><button id="next">→</button>
+          <button id="small">A−</button><button id="large">A+</button></div>
+        <div id="text" tabindex="0"></div>
+      </section>
+      <aside id="right">
+        <h2>我的思考</h2>
+        <input id="search" type="search" placeholder="搜索笔记、标签或正文" aria-label="搜索思考">
+        <div class="tabs"><button id="near">当前位置</button><button id="all">全部思考</button></div>
+        <div id="notes"></div>
+      </aside>
+    </div>
+    <textarea hidden id="template" aria-label="笔记模板"></textarea>
+  </main>
+  <footer class="site-footer">© 2026 Fq丶blog · Powered by GitHub Pages</footer>
 </body>
 </html>

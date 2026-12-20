@@ -7,6 +7,9 @@ on:
       - "posts/**/*.ipynb"
       - "scripts/build_index.py"
       - "requirements.txt"
+      - "scripts/build_library.py"
+      - "library/**/book.json"
+      - "library/**/notes/**/*.md"
 
 permissions:
   contents: write
@@ -21,9 +24,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python scripts/build_index.py
+      - run: python scripts/build_library.py
       - name: Commit index and rendered posts
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add posts/post.json posts/search.json posts/html
+          git add library/index.json posts/post.json posts/search.json posts/html
           git diff --cached --quiet || (git commit -m "Auto update post index and rendered posts" && git push)

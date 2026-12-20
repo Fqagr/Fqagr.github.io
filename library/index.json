@@ -1,0 +1,56 @@
+[
+  {
+    "id": "人类简史",
+    "notes": [],
+    "title": "人类简史",
+    "author": "尤瓦尔·赫拉利",
+    "status": "在读",
+    "order": 0,
+    "format": "epub"
+  },
+  {
+    "id": "Cosmos",
+    "notes": [],
+    "title": "Cosmos",
+    "author": "Carl Sagan",
+    "status": "计划阅读",
+    "order": 1,
+    "format": "epub"
+  },
+  {
+    "id": "数学之美",
+    "notes": [],
+    "title": "数学之美",
+    "author": "吴军",
+    "status": "在读",
+    "order": 2,
+    "format": "pdf"
+  },
+  {
+    "id": "原子习惯",
+    "notes": [],
+    "title": "原子习惯",
+    "author": "詹姆斯·克利尔",
+    "status": "计划阅读",
+    "order": 3,
+    "format": "epub"
+  },
+  {
+    "id": "沉默的羔羊",
+    "notes": [],
+    "title": "沉默的羔羊",
+    "author": "托马斯·哈里斯",
+    "status": "在读",
+    "order": 4,
+    "format": "epub"
+  },
+  {
+    "id": "智人之上",
+    "notes": [],
+    "title": "智人之上",
+    "author": "尤瓦尔·赫拉利",
+    "status": "计划阅读",
+    "order": 5,
+    "format": "epub"
+  }
+]

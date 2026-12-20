@@ -1,5 +1,7 @@
 {
   "files.exclude": {
+    "library/vendor": true,
+    "library/index.json": true,
     "posts/html": true,
     "posts/post.json": true,
     "posts/search.json": true

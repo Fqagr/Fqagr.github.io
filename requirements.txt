@@ -2,3 +2,4 @@ markdown>=3.5
 pymdown-extensions>=10.7
 nbconvert>=7.16
 beautifulsoup4>=4.12
+PyYAML>=6

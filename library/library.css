@@ -1,0 +1,69 @@
+#home {max-width:880px}
+#home .book {border-left:3px solid var(--accent)}
+.shelfhead,.tools,.turn,.tabs {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shelfhead {margin:42px 0 20px;justify-content:space-between}
+.shelfhead h2,#reader h2 {font-size:1.12rem}
+#shelf {display:grid;grid-template-columns:repeat(3,1fr);gap:36px 32px}
+#shelf a,.tools a {text-decoration:none;color:inherit}
+.cover {position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio: .74;padding:12% 11% 12% 14%;overflow:hidden;color:#fff3d6;background:#8e3825;border-radius:2px 6px 6px 2px;box-shadow:inset 8px 0 8px #0002,0 5px 10px #29170821;transition:transform .2s}
+.cover[data-color="1"] {background:#192e49}
+.cover[data-color="2"] {background:#235553}
+.cover[data-color="3"] {background:#eadcbd;color:#624421}
+.cover[data-color="4"] {background:#352c34}
+.cover[data-color="5"] {background:#50634c}
+.cover:before,.cover:after {content:"";position:absolute;z-index:-1;inset:5% 5% 5% 7%;border:1px solid currentColor;opacity:.34}
+.cover:after {inset:42% -15% auto auto;width:85%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 9px #fff1,0 0 0 20px #fff1,0 0 0 36px #fff1}
+.cover small {font:12px monospace;letter-spacing:.15em}
+.cover strong {font:700 clamp(20px,3vw,32px)/1.35 "Noto Serif SC",serif}
+.cover span,.caption,.hit {font-size:13px}
+.cover img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#shelf a:hover .cover {transform:translateY(-4px)}
+.caption {color:var(--muted);padding-top:10px}
+#shelf .hit {color:var(--accent);display:block}
+#reader {max-width:1520px;margin:auto;padding:16px 3vw}
+.tools a,#msg,#notes small {color:var(--muted);font-size:13px}
+.tools strong {margin-right:auto}
+#msg {min-height:30px;margin:6px 0}
+#reader button,.open,#find,#search {font:inherit;font-size:14px;color:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:white;cursor:pointer}
+#reader button:hover,#reader .chosen,.picked {background:#f7eadb;color:#91421f}
+#reader button:disabled {opacity:.45;cursor:default}
+#reader .open {color:white;background:var(--accent)}
+.columns {display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr) minmax(235px,1.35fr);gap:20px}
+.columns aside,#paper {height:72vh;overflow:auto;overflow-wrap:anywhere}
+#toc button {display:block;width:100%;border:none;text-align:left;margin:3px 0}
+#paper {background:#faf8f2;border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column}
+.turn {justify-content:center;padding:8px;border-bottom:1px solid var(--border);font-size:14px}
+#text {flex:1;overflow:auto;padding:20px;line-height:1.95;font-family:Georgia,"Noto Serif SC",serif;overflow-wrap:anywhere}
+#text p,#notes p {margin:.8em 0}
+#text img,#notes img {display:block;max-width:100%;max-height:60vh;margin:auto}
+#text canvas {display:block;margin:auto}
+#text a {color:var(--accent)}
+#search,#template {width:100%;margin:12px 0;cursor:text}
+#notes {font-size:14px;margin-top:14px}
+#notes details {border-top:1px solid var(--border);padding:12px 0}
+#notes summary {font-weight:bold;cursor:pointer}
+#notes small {display:block}
+#notes h2 {font-size:15px;margin-top:1em}
+#notes ul,#notes ol {padding-left:1.3em}
+#reader:not([hidden]) ~ footer {display:none}
+@media(max-width:900px){
+.columns {grid-template-columns:1fr}
+.columns aside {height:auto}
+#left {max-height:130px}
+#paper {height:64vh}
+#right {padding-bottom:50px}
+#reader .turn button {padding:5px 8px}
+}
+@media(max-width:600px){
+#shelf {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+.cover span,.caption {font-size:11px}
+#find {width:100%}
+.tools {gap:6px}
+.tools strong {flex-basis:70%}
+}
+
+#pageNo {width:52px;padding:6px;border:1px solid var(--border);border-radius:5px}
+.localfile {position:absolute;width:1px;height:1px;opacity:0}
+.open:focus-within {outline:2px solid var(--text)}
+#reader .turn {gap:6px;font-size:13px}
+@media(max-width:480px){#reader .turn button {padding:4px 6px} #pageNo {width:42px}}

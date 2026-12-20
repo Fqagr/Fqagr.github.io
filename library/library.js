@@ -1,0 +1,230 @@
+import {epub, pdf} from "./formats.js";
+const $ = id => document.getElementById(id);
+const make = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+const matches = (n, q) => [n.title,n.chapter,n.date,n.text,...n.tags].join(" ").toLowerCase().includes(q);
+const link = (b,n) => "?book=" + encodeURIComponent(b.id) + (n ? "&note=" + encodeURIComponent(n.id) : "");
+function shelf(books) {
+  const draw = () => {
+    const q = $("find").value.trim().toLowerCase();
+    $("shelf").replaceChildren();
+    for (const b of books) {
+      const notes = q ? b.notes.filter(n => matches(n,q)) : [];
+      if (!notes.length && !(b.title + b.author).toLowerCase().includes(q)) continue;
+      const card = make("div");
+      const a = make("a");
+      a.href = link(b);
+      const cover = make("div",null,"cover");
+      cover.dataset.color = b.order % 6;
+      cover.append(make("small","FQ  /  " + String(b.order+1).padStart(2,"0")),make("strong",b.title),make("span",b.author));
+      if (b.cover) {
+        const image = make("img");
+        image.src = "library/" + encodeURIComponent(b.id) + "/" + b.cover;
+        image.alt = b.title;
+        image.onload = () => cover.replaceChildren(image);
+      }
+      a.append(cover,make("div",b.status + "　·　" + b.notes.length + " 篇思考","caption"));
+      card.append(a);
+      for (const n of notes) {
+        const hit = make("a","↳ " + n.title,"hit");
+        hit.href = link(b,n);
+        card.append(hit);
+      }
+      $("shelf").append(card);
+    }
+    if (!$("shelf").children.length) $("shelf").textContent = "没有找到匹配的书或笔记。";
+  };
+  $("find").oninput = draw;
+  draw();
+}
+
+const params = new URLSearchParams(location.search);
+const text = $("text");
+let book, doc, index = 0, blocks = [], current = 0, zoom = 1, key, pending;
+let mode = "all", visible = [], generation = 0;
+const message = s => $("msg").textContent = s;
+let sectionTargets = new Map();
+function activeEntry() {
+  const top = text.getBoundingClientRect().top + 26;
+  return doc.toc.filter(t=>t.index<index || (t.index===index &&
+    (!t.target || sectionTargets.get(t.target)?.getBoundingClientRect().top<=top))).at(-1);
+}
+const chapter = () => activeEntry()?.label || "";
+const anchor = i => "epub:" + (index+1) + ":" + (i+1);
+function renderNotes() {
+  const q = $("search").value.trim().toLowerCase();
+  $("near").disabled = !doc;
+  $("near").classList.toggle("chosen",mode==="near");
+  $("all").classList.toggle("chosen",mode==="all");
+  $("all").textContent = "全部思考 · " + book.notes.length;
+  $("notes").replaceChildren();
+  for (const n of book.notes) {
+    const here = doc && (doc.page ? n.page===index+1 : visible.includes(n.anchor));
+    if ((!here && mode==="near") || !matches(n,q)) continue;
+    const card = make("details");
+    card.open = !!here || pending===n;
+    const head = make("summary",n.title);
+    const body = make("div");
+    body.innerHTML = n.html;
+    const meta = make("small",[n.date,n.chapter,n.page && "第 "+n.page+" 页",...n.tags].filter(Boolean).join(" · "));
+    card.append(head,meta);
+    if (n.anchor || n.page) {
+      const btn = make("button","定位原文 ↗");
+      btn.onclick = () => locate(n);
+      head.onclick = () => { if (!card.open) locate(n); };
+      card.append(btn);
+    }
+    card.append(body);
+    $("notes").append(card);
+  }
+  if (!$("notes").children.length) $("notes").textContent = q ? "没有匹配的思考。" :
+    mode==="near" ? "当前位置还没有笔记。" : "还没有思考。打开书后，复制模板到 VS Code 开始写。";
+}
+
+function locate(n) {
+  pending = n;
+  if (!doc) { message("请打开对应版本的本地电子书，随后会自动定位。"); return; }
+  const parts = /^epub:(\d+):(\d+)$/.exec(n.anchor);
+  if (doc.page && n.page) jump({index:n.page-1});
+  else if (doc.chapter && parts) jump({index:+parts[1]-1,block:+parts[2]-1});
+  else message("笔记与当前文件格式不匹配。");
+}
+function track() {
+  if (!doc || !key) return;
+  const rect = text.getBoundingClientRect();
+  const seen = [];
+  blocks.forEach((el,i) => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom>rect.top+1 && r.top<rect.bottom && r.height) seen.push(i);
+  });
+  const active = activeEntry();
+  const selected = doc.toc.length ? doc.toc.indexOf(active) : index;
+  const old = $("toc").querySelector(".chosen");
+  const btn = $("toc").children[selected];
+  if (old !== btn) {
+    old?.classList.remove("chosen");
+    btn?.classList.add("chosen");
+    if (btn) $("left").scrollTop = btn.offsetTop - $("left").offsetTop - 42;
+  }
+  const next = seen.map(anchor);
+  current = seen[0] ?? 0;
+  blocks.forEach((el,i)=>{ if (!seen.includes(i)) el.classList.remove("picked"); });
+  if (next.join()!==visible.join()) { visible=next; if (mode==="near") renderNotes(); }
+  try { localStorage.setItem(key,JSON.stringify({index,scroll:text.scrollTop,zoom})); }
+  catch { message("浏览器未允许保存阅读进度。"); }
+}
+text.onscroll = track;
+text.onclick = e => {
+  if (e.target.closest("a")) return;
+  const i = blocks.findIndex(el=>el.contains(e.target));
+  if (i<0) return;
+  blocks.forEach(el=>el.classList.remove("picked"));
+  blocks[i].classList.add("picked");
+  message("已选第 "+(i+1)+" 段，点击「复制笔记模板」记录此处。");
+};
+async function jump(pos) {
+  if (!doc || !Number.isInteger(pos.index) || pos.index<0 || pos.index>=doc.count) return message("位置超出本书范围，请核对版本。");
+  const ticket = ++generation;
+  try {
+    const section = doc.page ? {content:await doc.page(pos.index, Math.max(240,text.clientWidth-40)*zoom)} : doc.chapter(pos.index,jump);
+    if (ticket!==generation) return;
+    index=pos.index;
+    sectionTargets=section.targets || new Map();
+    text.style.fontSize = 18*zoom+"px";
+    text.replaceChildren(section.content);
+    await Promise.allSettled([...text.querySelectorAll("img")].map(img=>img.decode()));
+    if (ticket!==generation) return;
+    blocks = doc.page ? [] : [...text.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,figure,pre,div")].filter(el=>
+      !el.querySelector("p,h1,h2,h3,h4,h5,h6,li,figure,pre,div") && (el.textContent.trim() || el.querySelector("img")));
+    if (!blocks.length && doc.chapter) blocks=[text.firstElementChild];
+    const target = pos.target ? section.targets.get(pos.target) : blocks[pos.block];
+    text.scrollTop=pos.scroll || 0;
+    text.scrollLeft=0;
+    if (target) {
+      text.scrollTop += target.getBoundingClientRect().top-text.getBoundingClientRect().top-12;
+      target.classList.add("picked");
+    }
+    $("where").textContent=(index+1)+" / "+doc.count+(doc.page?" 页":" 节");
+    $("prev").disabled=index===0;
+    $("next").disabled=index===doc.count-1;
+    $("copy").disabled=false;
+    $("pageNo").max=doc.count;
+    $("pageNo").value=index+1;
+    $("pageNo").disabled=false;
+
+    message((pos.block!=null && !target) ? "找不到对应段落，请核对版本。" : "仅在本机阅读 · "+chapter());
+    track();
+    renderNotes();
+    pending=null;
+  } catch(e) { message("无法显示此处。"+e.message); }
+}
+$("file").onchange = async e => {
+  const f=e.target.files[0];
+  if (!f) return;
+  e.target.value="";
+  message("正在本地解析…");
+  try {
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    const next=await (/\.pdf$/i.test(f.name)?pdf:epub)(bytes);
+    doc?.clear();
+    doc=next;
+    key="fq.read."+book.id+"."+f.size+"."+f.lastModified;
+    let saved;
+    try { saved=JSON.parse(localStorage.getItem(key)); } catch {}
+    zoom=saved?.zoom || 1;
+    $("toc").replaceChildren();
+    const list=doc.toc.length ? [...doc.toc] : [];
+    if (!list.length) for(let i=0;i<doc.count;i++) list.push({index:i,label:"第 "+(i+1)+(doc.page?" 页":" 节")});
+    for(const item of list) {
+      const b=make("button",item.label);
+      b.dataset.index=item.index;
+      b.onclick=()=>jump(item);
+      $("toc").append(b);
+    }
+    mode=pending?"all":"near";
+    if (pending && ((next.page && pending.page) || (next.chapter && pending.anchor))) locate(pending);
+    else await jump(saved || {index:0});
+  } catch(err) { message("打开失败，请检查文件格式和版本。"+err.message); }
+};
+$("pageNo").onchange=e=>jump({index:Number(e.target.value)-1});
+$("prev").onclick=()=>jump({index:index-1});
+$("next").onclick=()=>jump({index:index+1});
+for(const id of ["small","large"]) $(id).onclick=()=>{
+  if (!doc) return;
+  zoom=Math.min(2,Math.max(.7,zoom+(id==="large" ? 0.1 : -0.1)));
+  jump({index,block:current,scroll:text.scrollTop});
+};
+$("copy").onclick=async()=>{
+  const picked=blocks.findIndex(el=>el.classList.contains("picked"));
+  const pos=doc.page?"page: "+(index+1):"anchor: "+anchor(picked<0?current:picked);
+  const date=new Date().toLocaleDateString("sv-SE");
+  $("template").hidden=true;
+  const template=["---","title: 我的思考","date: "+date,"chapter: "+JSON.stringify(chapter()),pos,"tags: []","---",
+    ...["核心观点","原理与机制","质疑与局限","跨学科迁移","我的思考"].map(s=>"\n## "+s+"\n")].join("\n");
+  try { await navigator.clipboard.writeText(template); message("已复制。请在 library/"+book.id+"/notes/ 新建 Markdown 文件粘贴。"); }
+  catch { $("template").hidden=false; $("template").value=template; $("template").select(); }
+};
+$("all").onclick=()=>{mode="all";$("search").value="";renderNotes();};
+$("search").oninput=()=>{mode="all";renderNotes();};
+$("near").onclick=()=>{mode="near";$("search").value="";renderNotes();};
+
+try {
+  const books=await (await fetch("library/index.json")).json();
+  book=books.find(b=>b.id===params.get("book"));
+  if (!book) shelf(books);
+  else {
+    $("home").hidden=true;
+    $("reader").hidden=false;
+    document.title=book.title+" | Fq丶blog";
+    $("title").textContent=book.title;
+    message("支持 PDF / EPUB · 文件仅在本机解析，不上传。再次选择同一文件可续读。");
+    text.append(make("h2",book.title),make("p",book.author),make("p","打开本地电子书开始阅读，或直接浏览公开思考。EPUB 可点选段落，PDF 按页定位。"));
+    pending=book.notes.find(n=>n.id===params.get("note"));
+    if (pending) $("search").value=pending.title;
+    renderNotes();
+  }
+} catch { $("shelf").textContent="无法读取书架，请刷新重试。"; }

@@ -39,10 +39,13 @@ git push
 - 本地构建运行 `python -m pip install -r requirements.txt` 和 `python scripts/build_index.py`。线上仍由 Actions 自动构建并回推，写下一篇前记得拉取。
 - 时间轴支持分类、标题和正文搜索。在首页按 Ctrl+K 或 ⌘K 打开。
 
-## 添加电子书
+## 图书馆
 
-1. 把 PDF 放进 `books/` 文件夹（文件名建议英文）。
-2. 打开 `library.html`，按注释里的格式添加一张书卡，`href` 指向 `books/文件名.pdf`。
+1. 复制 library/人类简史/book.json 到 library/新书名/book.json，修改书名、作者、状态、排序和首选格式。默认排版文字封面，有公开使用权的封面可放在同目录，在 JSON 增加 "cover": "cover.webp"。
+2. 访问 library.html，点书卡后选本机未加密的 EPUB 或 PDF。请在仓库外保存电子书。书目、笔记、笔记索引和阅读计划都是公开内容。书籍原文不会写进索引。
+3. EPUB 点击段落，PDF 翻到对应页，点击「复制笔记模板」。在 library/书名/notes/ 下新建 001-主题.md，粘贴、改标题和标签、写正文。用普通 Markdown，图片地址相对网站根目录。EPUB 的 anchor 是 epub:节序:段落序（从 1 开始），不是标准 CFI。PDF 的 page 从封面起算。跨版本或转换格式后需重新定位。
+4. 提交 Markdown 后 Actions 自动生成 library/index.json。本地可运行 python scripts/build_library.py。搜索覆盖书名、作者、笔记标题、正文、日期、章节和标签。进度只保存在当前浏览器，按书目、文件大小和修改时间区分。用同一文件续读，换设备需重新选书。
+5. 前端使用本地依赖 fflate 0.8.2 和 PDF.js 5.4.624，许可证在 library/vendor。EPUB 采用安全的简化排版，支持常规 XHTML、常用位图及目录，不运行书中脚本。
 
 ## 注意
 
