@@ -165,6 +165,7 @@ async function jump(pos) {
     index=pos.index;
     sectionTargets=section.targets || new Map();
     text.style.fontSize = 18*zoom+"px";
+    if (doc.page) section.content.style.width = (zoom * 100) + "%";
     text.replaceChildren(section.content);
     await Promise.allSettled([...text.querySelectorAll("img")].map(img=>img.decode()));
     if (ticket!==generation) return;
@@ -262,6 +263,7 @@ try {
   else {
     $("home").hidden=true;
     $("reader").hidden=false;
+    setupLayout();
     document.title=book.title+" | Fq丶blog";
     $("title").textContent=book.title;
     message("支持 PDF / EPUB · 文件仅在本机解析，不上传。再次选择同一文件可续读。");
@@ -272,3 +274,126 @@ try {
     if (book.file) await openBook();
   }
 } catch { $("shelf").textContent="无法读取书架，请刷新重试。"; }
+
+function setupLayout() {
+  const reader = $("reader");
+  const columns = reader.querySelector(".columns");
+  const storage = "fq.reader.layout";
+  const sides = ["left", "right"];
+  const settings = {left:15, right:20};
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(storage))); } catch {}
+  const save = () => {
+    try { localStorage.setItem(storage, JSON.stringify(settings)); } catch {}
+  };
+
+  // Keep the first visible paragraph at the same offset when the lines reflow.
+  function reflow(change) {
+    const block = blocks[current];
+    const offset = () => block.getBoundingClientRect().top - text.getBoundingClientRect().top;
+    const before = block && offset();
+    const fraction = text.scrollTop / Math.max(1, text.scrollHeight - text.clientHeight);
+    change();
+    if (!doc) return;
+    if (block) text.scrollTop += offset() - before;
+    else text.scrollTop = fraction * (text.scrollHeight - text.clientHeight);
+    track();
+  }
+  function apply() {
+    for (const side of sides) {
+      const closed = !!settings[side+"Hidden"];
+      const button = $("toggle-"+side);
+      const split = $("split-"+side);
+      const min = side==="left" ? 130 : 184;
+      const max = Math.max(min, Math.round(columns.clientWidth*.31));
+      const width = Math.min(max, Math.max(min, Math.round(columns.clientWidth*settings[side]/100)));
+      columns.style.setProperty("--"+side,width+"px");
+      split.setAttribute("aria-valuemin",min);
+      split.setAttribute("aria-valuemax",max);
+      split.setAttribute("aria-valuenow",width);
+      $(side).hidden = split.hidden = closed;
+      button.setAttribute("aria-expanded", !closed);
+      button.textContent = (closed ? "展开" : "收起") + (side==="left" ? "目录" : "思考");
+    }
+  }
+  for (const side of sides) {
+    const split = $("split-"+side);
+    const direction = side==="left" ? 1 : -1;
+    const toggle = () => {
+      reflow(() => {
+        settings[side+"Hidden"] = !settings[side+"Hidden"];
+        apply();
+      });
+      save();
+    };
+    const resize = width => {
+      const min = Number(split.getAttribute("aria-valuemin"));
+      const max = Number(split.getAttribute("aria-valuemax"));
+      settings[side] = Math.min(max,Math.max(min,width))*100/columns.clientWidth;
+      reflow(apply);
+    };
+    $("toggle-"+side).onclick = split.ondblclick = toggle;
+    let startX, startWidth;
+    split.onpointerdown = e => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      startX = e.clientX;
+      startWidth = $(side).offsetWidth;
+      split.setPointerCapture(e.pointerId);
+      split.classList.add("dragging");
+    };
+    split.onpointermove = e => {
+      if (split.hasPointerCapture(e.pointerId)) resize(startWidth + direction*(e.clientX-startX));
+    };
+    split.onlostpointercapture = () => {
+      split.classList.remove("dragging");
+      save();
+    };
+    split.onkeydown = e => {
+      if (e.key==="Enter") return toggle();
+      if (!["ArrowLeft","ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      resize($(side).offsetWidth + direction*(e.key==="ArrowRight" ? 16 : -16));
+      save();
+    };
+  }
+  const focus = $("focus-mode");
+  focus.title = "轻点正文显示或隐藏顶部栏，左右键翻页，Esc 退出";
+  let timer;
+  function controls(show) {
+    clearTimeout(timer);
+    reader.classList.toggle("controls-visible", show);
+    if (show) timer = setTimeout(() => {
+      controls(false);
+    }, 4000);
+  }
+  text.addEventListener("click", e => {
+    if (!reader.classList.contains("focus-mode") || e.target.closest("a") || !window.getSelection().isCollapsed) return;
+    e.stopImmediatePropagation();
+    controls(!reader.classList.contains("controls-visible"));
+  }, true);
+  reader.querySelector(".turn").addEventListener("click", () => {
+    if (reader.classList.contains("controls-visible")) controls(true);
+  });
+  focus.onclick = () => reflow(() => {
+    const active = reader.classList.toggle("focus-mode");
+    focus.textContent = active ? "退出专注" : "专注阅读";
+    focus.setAttribute("aria-pressed",active);
+    controls(false);
+    if (active) text.focus({preventScroll:true});
+    else {
+      apply();
+      focus.focus({preventScroll:true});
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if (!reader.classList.contains("focus-mode")) return;
+    if (e.key==="Escape") return focus.click();
+    if (e.key==="Tab") controls(true);
+    if (e.target.matches("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key==="ArrowLeft" || e.key==="ArrowRight") {
+      e.preventDefault();
+      $(e.key==="ArrowLeft" ? "prev" : "next").click();
+    }
+  });
+  window.addEventListener("resize",apply);
+  apply();
+}

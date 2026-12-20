@@ -38,17 +38,24 @@
   <main id="reader" hidden>
     <div class="tools">
       <a href="library.html">← 书架</a><strong id="title"></strong>
+      <button id="toggle-left" aria-controls="left">收起目录</button>
+      <button id="toggle-right" aria-controls="right">收起思考</button>
+      <button id="focus-mode" aria-pressed="false">专注阅读</button>
       <label class="open">打开本地电子书<input class="localfile" type="file" accept=".epub,.pdf" id="file"></label>
       <button id="copy" disabled>复制笔记模板</button>
     </div>
     <p id="msg" role="status"></p>
     <div class="columns">
       <aside id="left"><h2>目录</h2><div id="toc">打开电子书后显示</div></aside>
+      <div class="split" id="split-left" role="separator" tabindex="0" aria-orientation="vertical"
+           aria-controls="left" aria-label="目录宽度" title="拖动调整目录宽度，双击收起"></div>
       <section id="paper">
         <div class="turn"><button id="prev">←</button><input id="pageNo" aria-label="跳至页或节" type="number" min="1" disabled><span id="where"></span><button id="next">→</button>
           <button id="small">A−</button><button id="large">A+</button></div>
         <div id="text" tabindex="0"></div>
       </section>
+      <div class="split" id="split-right" role="separator" tabindex="0" aria-orientation="vertical"
+           aria-controls="right" aria-label="思考宽度" title="拖动调整思考宽度，双击收起"></div>
       <aside id="right">
         <h2>我的思考</h2>
         <input id="search" type="search" placeholder="搜索笔记、标签或正文" aria-label="搜索思考">
