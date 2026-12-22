@@ -1,3 +1,4 @@
+import {annotations} from "./annotations.js";
 import {epub, pdf} from "./formats.js";
 const $ = id => document.getElementById(id);
 const make = (tag, text, cls) => {
@@ -66,6 +67,7 @@ function shelf(books) {
 
 const params = new URLSearchParams(location.search);
 const text = $("text");
+const marks = annotations(text, jump);
 let book, doc, index = 0, blocks = [], current = 0, zoom = 1, key, pending;
 let mode = "all", visible = [], generation = 0;
 const message = s => $("msg").textContent = s;
@@ -149,7 +151,7 @@ function track() {
 }
 text.onscroll = track;
 text.onclick = e => {
-  if (e.target.closest("a")) return;
+  if (e.target.closest("a,mark") || !window.getSelection().isCollapsed) return;
   const i = blocks.findIndex(el=>el.contains(e.target));
   if (i<0) return;
   blocks.forEach(el=>el.classList.remove("picked"));
@@ -167,6 +169,7 @@ async function jump(pos) {
     text.style.fontSize = 18*zoom+"px";
     if (doc.page) section.content.style.width = (zoom * 100) + "%";
     text.replaceChildren(section.content);
+    marks.load(key,index,!!doc.page);
     await Promise.allSettled([...text.querySelectorAll("img")].map(img=>img.decode()));
     if (ticket!==generation) return;
     blocks = doc.page ? [] : [...text.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,figure,pre,div")].filter(el=>
@@ -191,6 +194,7 @@ async function jump(pos) {
     track();
     renderNotes();
     pending=null;
+    if (pos.mark) marks.show(pos.mark);
   } catch(e) { message("无法显示此处。"+e.message); }
 }
 $("file").onchange = async e => {
@@ -366,7 +370,7 @@ function setupLayout() {
     }, 4000);
   }
   text.addEventListener("click", e => {
-    if (!reader.classList.contains("focus-mode") || e.target.closest("a") || !window.getSelection().isCollapsed) return;
+    if (!reader.classList.contains("focus-mode") || e.target.closest("a,mark") || !window.getSelection().isCollapsed) return;
     e.stopImmediatePropagation();
     controls(!reader.classList.contains("controls-visible"));
   }, true);
@@ -385,7 +389,7 @@ function setupLayout() {
     }
   });
   document.addEventListener("keydown", e => {
-    if (!reader.classList.contains("focus-mode")) return;
+    if (!reader.classList.contains("focus-mode") || $("mark-dialog").open) return;
     if (e.key==="Escape") return focus.click();
     if (e.key==="Tab") controls(true);
     if (e.target.matches("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;

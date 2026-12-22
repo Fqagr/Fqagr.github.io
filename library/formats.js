@@ -103,7 +103,27 @@ export async function pdf(bytes) {
     canvas.height = viewport.height;
     canvas.style.width = width + "px";
     await p.render({canvasContext:canvas.getContext("2d"), viewport}).promise;
-    return canvas;
+    const sheet = document.createElement("div");
+    sheet.className = "pdf-sheet";
+    sheet.append(canvas);
+    canvas.style.width = "100%";
+    try {
+      const layer = document.createElement("div");
+      layer.className = "pdf-words";
+      const view = p.getViewport({scale:1});
+      const words = new pdfjs.TextLayer({textContentSource:await p.getTextContent(), container:layer, viewport:view});
+      await words.render();
+      layer.style.width = "100%";
+      layer.style.height = "100%";
+      for (const span of words.textDivs) {
+        const size = parseFloat(span.style.getPropertyValue("--font-height"));
+        if (size) span.style.fontSize = (100 * size / view.width) + "cqw";
+      }
+      sheet.append(layer);
+    } catch (error) {
+      console.warn("PDF 文字层不可用", error);
+    }
+    return sheet;
   }
   return {toc, count:doc.numPages, page, clear:() => doc.destroy()};
 }

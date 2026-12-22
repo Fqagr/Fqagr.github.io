@@ -57,6 +57,11 @@
       <div class="split" id="split-right" role="separator" tabindex="0" aria-orientation="vertical"
            aria-controls="right" aria-label="思考宽度" title="拖动调整思考宽度，双击收起"></div>
       <aside id="right">
+        <details id="private-notes">
+          <summary>划线与批注 · <span id="mark-count">0</span></summary>
+          <small>仅保存于本浏览器。选中文字即可划线或写批注。</small>
+          <div id="mark-list"></div>
+        </details>
         <h2>我的思考</h2>
         <input id="search" type="search" placeholder="搜索笔记、标签或正文" aria-label="搜索思考">
         <div class="tabs"><button id="near">当前位置</button><button id="all">全部思考</button></div>
@@ -65,6 +70,18 @@
     </div>
     <textarea hidden id="template" aria-label="笔记模板"></textarea>
   </main>
+  <div id="mark-tools" hidden>
+    <button id="underline">划线</button><button id="annotate">写批注</button>
+  </div>
+  <dialog id="mark-dialog" aria-labelledby="mark-title">
+    <form id="mark-form">
+      <header><strong id="mark-title">我的批注</strong><button type="button" id="mark-close" aria-label="关闭">×</button></header>
+      <blockquote id="quote"></blockquote>
+      <textarea id="remark" aria-label="批注内容" rows="4" placeholder="记下此刻的想法…" autofocus></textarea>
+      <small>仅保存在此浏览器，不会公开。</small>
+      <div><button type="button" id="mark-remove">删除划线和批注</button><button id="mark-save">保存</button></div>
+    </form>
+  </dialog>
   <footer class="site-footer">© 2026 Fq丶blog · Powered by GitHub Pages</footer>
 </body>
 </html>

@@ -106,3 +106,25 @@ body:has(#reader.focus-mode) {overflow:hidden}
 .open:focus-within {outline:2px solid var(--text)}
 #reader .turn {gap:6px;font-size:13px}
 @media(max-width:480px){#reader .turn button {padding:4px 6px} #pageNo {width:42px}}
+
+/* Inline reading notes */
+#private-notes {margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:12px}
+#private-notes summary {font-weight:600;cursor:pointer}
+#private-notes small,#mark-form small {color:var(--muted)}
+#reader #mark-list button {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left;width:100%;margin-top:6px}
+#text mark {color:inherit;background:#efbb3b35;box-shadow:inset 0 -2px #ce8b21;cursor:pointer}
+#text mark.with-note {background:#62b49840;box-shadow:inset 0 -2px #398564}
+#mark-tools {position:fixed;z-index:150;background:#312c25;color:white;border-radius:9px;padding:3px;box-shadow:0 4px 16px #0003}
+#mark-tools button,#mark-form button {border:0;background:transparent;color:inherit;padding:8px 14px;font:inherit;cursor:pointer;font-size:14px}
+#mark-tools button:hover {color:#ffda97}
+#mark-dialog {margin:auto;border:none;border-radius:14px;width:min(420px,92vw);padding:20px;color:var(--text)}
+#mark-dialog::backdrop {background:#241a104d}
+#mark-form header,#mark-form div {display:flex;align-items:center;justify-content:space-between}
+#mark-form blockquote {margin:10px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--paper);max-height:18vh;overflow:auto;overflow-wrap:anywhere;font-size:14px}
+#remark {width:100%;resize:vertical;font:inherit;font-size:16px;padding:10px;border:1px solid var(--border);border-radius:6px;outline-color:var(--accent)}
+#mark-form #mark-remove {padding-left:0;color:#963c28}
+#mark-form #mark-save {background:var(--accent);color:white;border-radius:6px;margin:8px 0 0 auto}
+.pdf-sheet {position:relative;container-type:inline-size;margin:auto}
+.pdf-words {position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;text-size-adjust:none;user-select:text;-webkit-user-select:text;color:transparent;-webkit-text-size-adjust:none}
+.pdf-words :is(span,br) {position:absolute;white-space:pre;cursor:text;transform-origin:0 0;transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1))}
+.pdf-words ::selection {background:#4287e858;color:transparent}
