@@ -169,7 +169,7 @@ async function jump(pos) {
     text.style.fontSize = 18*zoom+"px";
     if (doc.page) section.content.style.width = (zoom * 100) + "%";
     text.replaceChildren(section.content);
-    marks.load(key,index,!!doc.page);
+    marks.load(key,index,!!doc.page,book.id);
     await Promise.allSettled([...text.querySelectorAll("img")].map(img=>img.decode()));
     if (ticket!==generation) return;
     blocks = doc.page ? [] : [...text.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,figure,pre,div")].filter(el=>

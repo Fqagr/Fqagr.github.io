@@ -59,7 +59,8 @@
       <aside id="right">
         <details id="private-notes">
           <summary>划线与批注 · <span id="mark-count">0</span></summary>
-          <small>仅保存于本浏览器。选中文字即可划线或写批注。</small>
+          <small>选中文字可写批注。站主公开的批注人人可见，本地笔记仅自己可见。</small>
+          <small id="public-status" role="status"></small>
           <div id="mark-list"></div>
         </details>
         <h2>我的思考</h2>
@@ -78,8 +79,9 @@
       <header><strong id="mark-title">我的批注</strong><button type="button" id="mark-close" aria-label="关闭">×</button></header>
       <blockquote id="quote"></blockquote>
       <textarea id="remark" aria-label="批注内容" rows="4" placeholder="记下此刻的想法…" autofocus></textarea>
-      <small>仅保存在此浏览器，不会公开。</small>
-      <div><button type="button" id="mark-remove">删除划线和批注</button><button id="mark-save">保存</button></div>
+      <small id="mark-info">保存仅限本机。公开需在 GitHub 确认，选段和批注都会公开。书中仅展示站主 Fqagr 发布的批注。</small>
+      <p><a id="publish-mark" target="_blank" rel="noopener noreferrer">公开批注 ↗</a></p>
+      <div><button type="button" id="mark-remove">删除划线和批注</button><button id="mark-save">保存到本机</button></div>
     </form>
   </dialog>
   <footer class="site-footer">© 2026 Fq丶blog · Powered by GitHub Pages</footer>
