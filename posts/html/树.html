@@ -12,7 +12,7 @@
         # 否则当node只有left时，访问height(node.right)就会因为NoneType
         # 没有right导致报错
         return -1
-    return 1+max(height(node.right),height(node.right))
+    return 1 + max(height(node.left), height(node.right))
 
 </code></pre>
 <h3>计算二叉树节点总数</h3>
@@ -339,7 +339,7 @@ def tree_building(values):
     if not values or values[0]==-1 :
         return None
     root=TreeNode(values[0])
-    q=deque[root]
+    q = deque([root])
     i=1
     while q and i&lt;len(values):
         node=q.popleft()
@@ -391,10 +391,7 @@ def is_valid(node, low=float('-inf'), high=float('inf')):
     if not node:
         return True
 
-    left = node.left is None or node.left.value &lt; node.value
-    right = node.right is None or node.right.value &gt; node.value
-
-    if not left or not right:
+    if not low &lt; node.value &lt; high:
         return False
 
     return is_valid(node.left, low, node.value) and \
