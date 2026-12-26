@@ -1,0 +1,3583 @@
+<p>按周阅读知识点，手推关键变量的变化。考前可用速查表定位算法，再对照代码复核边界条件和返回值。</p>
+<p>代码按周阅读。主课件、研讨课和阅读材料有多种写法时，优先采用主课件中的函数名、参数和返回值。部分片段依赖本节前面的定义，同名版本分开运行。标有「补充」的写法用于扩展练习或补全骨架。W10 需要 NumPy，绘图示例另需 Matplotlib。</p>
+<h2>按题意选算法</h2>
+<table>
+<thead>
+<tr>
+<th>看到什么</th>
+<th>先考虑什么</th>
+<th>写之前先确认</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐个读到结束标志</td>
+<td>W1 累加、计数、最值</td>
+<td>空输入，标志是否计入</td>
+</tr>
+<tr>
+<td>整数解、因子</td>
+<td>W2 枚举、减治</td>
+<td>边界能否取等，能否推导最后一维</td>
+</tr>
+<tr>
+<td>连续方程、近似值</td>
+<td>W2–3 二分、牛顿、弦截</td>
+<td>区间、导数、精度</td>
+</tr>
+<tr>
+<td>查找、去重、频数</td>
+<td>W4–5 二分或哈希</td>
+<td>有序性，重复值，是否保留下标</td>
+</tr>
+<tr>
+<td>重复子问题、跨区间计数</td>
+<td>W6–7 记忆化、归并</td>
+<td>规模缩小，跨段贡献</td>
+</tr>
+<tr>
+<td>最近未匹配、先到先服务</td>
+<td>W8 栈、队列</td>
+<td>空结构，取哪一端</td>
+</tr>
+<tr>
+<td>固定容量、窗口最值、动态最小</td>
+<td>W9 环形队列、单调队列、堆</td>
+<td>过期规则，优先级并列</td>
+</tr>
+<tr>
+<td>一批点、特征或图像</td>
+<td>W10 向量化</td>
+<td>每个轴的含义</td>
+</tr>
+<tr>
+<td>层级、顺序、编码</td>
+<td>W11–12 遍历、BST、哈夫曼</td>
+<td>空树，树高，是否需要全局有序</td>
+</tr>
+<tr>
+<td>所有方案、路径、区域</td>
+<td>W13 DFS、回溯、BFS</td>
+<td>访问标记要不要撤销</td>
+</tr>
+<tr>
+<td>网络成本或距离</td>
+<td>W14 Prim、Dijkstra</td>
+<td>总造价还是单源，是否有负边</td>
+</tr>
+<tr>
+<td>逐项变换、筛选、汇总</td>
+<td>W15 推导式、map、filter、reduce</td>
+<td>需要列表还是一次性迭代器</td>
+</tr>
+<tr>
+<td>超大文件、并发任务</td>
+<td>W15 生成器、进程池、线程</td>
+<td>受内存、计算还是等待时间限制</td>
+</tr>
+<tr>
+<td>文件读写、异常、参数传递、统计</td>
+<td>W16 JSON、LEGB、zip、Counter</td>
+<td>数据类型、作用域、异常发生位置</td>
+</tr>
+</tbody>
+</table>
+<h2>易错点速查</h2>
+<table>
+<thead>
+<tr>
+<th>读代码时先确认</th>
+<th>判断依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2–3 一轮结束后哪些值变了</td>
+<td>质因数除尽再换因子。弦截法每轮重算两个函数值。大数加法在末位后仍要处理进位</td>
+</tr>
+<tr>
+<td>W5 两数之和的字典存什么</td>
+<td>存补数就查当前值，存原值就查补数。两种都先查再存</td>
+</tr>
+<tr>
+<td>W7、W11 是否要接住返回值</td>
+<td>区间归并改原数组。递归插入返回子树根。BST 类方法更新 self.root</td>
+</tr>
+<tr>
+<td>W9、W12 哪个结构先取谁</td>
+<td>普通队列取最早，单调队列取窗口极值，堆取最小键。多个有序流可用 heapq.merge(*runs) 惰性归并</td>
+</tr>
+<tr>
+<td>W10 哪个轴保留下来</td>
+<td>每行一个用户，按行求模长保留 (m, 1)，按列标准化保留 (k,) 或 (1, k)</td>
+</tr>
+<tr>
+<td>W11、W13 递归时传什么</td>
+<td>验证 BST 要把祖先限制传下去，枚举路径要在返回时撤销选择</td>
+</tr>
+</tbody>
+</table>
+<h2>周目录</h2>
+<ul>
+<li>[[#W1 计算|W1 计算]]</li>
+<li>[[#W2 枚举与减治|W2 枚举与减治]]</li>
+<li>[[#W3 迭代与模拟|W3 迭代与模拟]]</li>
+<li>[[#W4 序列与查找|W4 序列与查找]]</li>
+<li>[[#W5 哈希|W5 哈希]]</li>
+<li>[[#W6 递归|W6 递归]]</li>
+<li>[[#W7 分治算法|W7 分治算法]]</li>
+<li>[[#W8 简单线性数据结构|W8 简单线性数据结构]]</li>
+<li>[[#W9 复杂线性数据结构|W9 复杂线性数据结构]]</li>
+<li>[[#W10 向量与矩阵|W10 向量与矩阵]]</li>
+<li>[[#W11 树及其遍历|W11 树及其遍历]]</li>
+<li>[[#W12 树的应用|W12 树的应用]]</li>
+<li>[[#W13 搜索与回溯|W13 搜索与回溯]]</li>
+<li>[[#W14 图算法|W14 图算法]]</li>
+<li>[[#W15 函数式与并行|W15 函数式与并行]]</li>
+<li>[[#W16 异常与数据|W16 异常与数据]]</li>
+</ul>
+<h2>W1 计算</h2>
+<p>核心问题：如何把一个实际问题拆成输入、处理、输出？</p>
+<h3>1. IPO</h3>
+<p>IPO 是 Input、Process、Output 的缩写。写题时先问三个问题：要读什么数据？要做什么计算？要输出什么格式？以温度转换为例：输入摄氏温度，处理公式 <code>F = C * 9 / 5 + 32</code>，输出华氏温度。以圆面积为例：输入半径，处理 <code>area = pi * r ** 2</code>，输出面积。</p>
+<h3>2. 输入与输出</h3>
+<p><code>print</code> 用来输出，<code>input</code> 用来读入一行。<code>input</code> 的返回值永远是字符串，即使你输入的是数字，所以算术前必须转换。</p>
+<pre><code class="language-python">print(&quot;Hello World!&quot;)
+print(1, 2, 3, sep=&quot;-&quot;)
+print(1, end=&quot; &quot;)
+print(2)
+
+a = input()
+print(type(a))  # &lt;class 'str'&gt;
+n = int(input())
+r = float(input())
+</code></pre>
+<p>一行读多个数用 <code>split</code> 和 <code>map</code>。</p>
+<pre><code class="language-python">hour, minute = map(int, input().split())
+</code></pre>
+<p><code>split</code> 默认按空白切，<code>map(int, ...)</code> 会把每个片段转成整数，最后解包给左边变量。如果输入只有两段，左边的变量也必须正好两个。</p>
+<h3>3. 变量与赋值</h3>
+<p>变量是给值起的名字。赋值语句先把右边表达式算出来，再绑定到左边名字。同一名字可以先后指向不同类型的值，这叫动态类型。</p>
+<pre><code class="language-python">x = 6
+x = &quot;hello&quot;
+total = 0
+total += x  # 等价 total = total + x
+</code></pre>
+<p>变量名必须以字母或下划线开头，后面可以用字母、数字、下划线。变量名区分大小写，不能用 Python 关键字，也不要覆盖内置函数名，例如 <code>max</code>、<code>sum</code>、<code>print</code>。</p>
+<h3>4. 运算符与表达式</h3>
+<p>常见算术运算符：<code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>、<code>//</code>、<code>%</code>、<code>**</code>。</p>
+<pre><code class="language-python">print(10 / 3)   # 3.3333333333333335
+print(10 // 3)  # 3
+print(10 % 3)   # 1
+print(2 ** 10)  # 1024
+</code></pre>
+<p><code>/</code> 是浮点除法，<code>//</code> 是整数除法，<code>%</code> 是余数。温度转换这种需要小数结果的题必须用 <code>/</code>，不要误用 <code>//</code>。</p>
+<p>关系运算符返回布尔值：<code>==</code>、<code>!=</code>、<code>&gt;</code>、<code>&lt;</code>、<code>&gt;=</code>、<code>&lt;=</code>。条件里判断相等要用 <code>==</code>，赋值用 <code>=</code>。</p>
+<h3>5. 单一 if</h3>
+<p>W1 只讲单分支 <code>if</code>。缩进决定哪些语句属于这个分支。</p>
+<pre><code class="language-python">n = int(input())
+if n % 7 == 0:
+    print(&quot;是 7 的倍数&quot;)
+</code></pre>
+<h3>6. while True 与 break</h3>
+<p><code>while True</code> 会一直循环，直到遇到 <code>break</code>。哨兵值通常不应计入结果，所以 <code>break</code> 要写在处理数据之前。</p>
+<pre><code class="language-python">total = 0
+count = 0
+while True:
+    x = int(input())
+    if x == -1:
+        break
+    total += x
+    count += 1
+if count &gt; 0:
+    print(total / count)
+</code></pre>
+<p>常用循环模式：累加、计数、找最值、分档统计。</p>
+<pre><code class="language-python">max_val = None
+while True:
+    x = int(input())
+    if x == 0:
+        break
+    if max_val is None or x &gt; max_val:
+        max_val = x
+print(max_val)
+</code></pre>
+<pre><code class="language-python">positive = negative = 0
+while True:
+    x = int(input())
+    if x == 0:
+        break
+    if x &gt; 0:
+        positive += 1
+    if x &lt; 0:
+        negative += 1
+print(positive, negative)
+</code></pre>
+<h3>7. 格式化输出</h3>
+<p><code>f-string</code> 用花括号嵌入变量或表达式。</p>
+<pre><code class="language-python">area = 2.56
+print(f&quot;面积是：{area:.2f}&quot;)
+</code></pre>
+<p><code>.2f</code> 表示浮点数保留两位小数，<code>.1f</code> 表示一位小数。OJ 通常要求输出和题面完全一致，所以不要多加提示文字。</p>
+<h3>8. 文件与终端</h3>
+<p>Python 源文件要用 <code>.py</code> 扩展名。在终端进入源文件所在目录后运行。</p>
+<pre><code class="language-text">cd w1_lab
+python hello.py
+</code></pre>
+<p>如果报 <code>FileNotFoundError</code>，先检查当前目录和文件位置是否一致。</p>
+<h3>9. W1 基础示例</h3>
+<p>矩形面积：</p>
+<pre><code class="language-python">length = int(input())
+width = int(input())
+print(length * width)
+</code></pre>
+<p>温度转换：</p>
+<pre><code class="language-python">celsius = float(input())
+fahrenheit = celsius * 9 / 5 + 32
+print(f&quot;{fahrenheit:.1f}&quot;)
+</code></pre>
+<p>判断 7 的倍数：</p>
+<pre><code class="language-python">n = int(input())
+if n % 7 == 0:
+    print(&quot;yes&quot;)
+</code></pre>
+<p>取个位数：</p>
+<pre><code class="language-python">n = int(input())
+print(n % 10)
+</code></pre>
+<h3>哨兵循环与输出追踪</h3>
+<p>看到“读到 0 结束”，先判断 0，再统计。初始化要反映还没有数据的状态。全负数用 0 当最大值会凭空多出一个候选。下面约定空序列的平均值与最大值都用 <code>None</code> 表示。</p>
+<p><strong>手推</strong>　输入 −3、−5、0、8。前两轮的 (总和, 个数, 最大值) 分别是 (−3,1,−3)、(−8,2,−3)。第三轮先退出，8 不会计入。格式化 <code>f"{-4:.2f}"</code> 得到字符串 <code>-4.00</code>，原数值不变。</p>
+<p><strong>表达式</strong>　<code>-7//3 == -3</code>，向下取整；由 <code>a == (a//b)*b + a%b</code> 得余数 2。幂右结合，<code>-2**2</code> 为 −4，<code>2**3**2</code> 为 512。赋值右侧先全部求值，所以交换变量无需临时变量。</p>
+<h3>动手验证 · W1</h3>
+<pre><code class="language-python"># 补充示例
+total = 0
+count = 0
+max_val = None
+while True:
+    x = int(input())
+    if x == 0:
+        break
+    total += x
+    count += 1
+    if max_val is None or x &gt; max_val:
+        max_val = x
+if count &gt; 0:
+    print(total / count, max_val)
+else:
+    print(None, None)
+</code></pre>
+<h2>W2 枚举与减治</h2>
+<p>核心问题：候选解太多时，是逐个枚举，还是每一步缩小问题规模？</p>
+<h3>1. if-else 和布尔运算</h3>
+<p><code>else</code> 表示条件不成立时的另一条路径。多个条件可以用 <code>and</code>、<code>or</code>、<code>not</code> 组合。</p>
+<pre><code class="language-python">x = int(input())
+if x &gt;= 0:
+    print(&quot;non-negative&quot;)
+else:
+    print(&quot;negative&quot;)
+</code></pre>
+<p><code>and</code> 要求两个条件都真，<code>or</code> 只要有一个真，<code>not</code> 取反。Python 的布尔运算会短路：如果左边已经能决定结果，右边不会继续求值。</p>
+<h3>2. for 与 range</h3>
+<p><code>range</code> 表示整数等差序列，默认右端点不包含。</p>
+<pre><code class="language-python">print(list(range(5)))          # [0, 1, 2, 3, 4]
+print(list(range(2, 5)))       # [2, 3, 4]
+print(list(range(1, 10, 3)))   # [1, 4, 7]
+print(list(range(5, 0, -1)))   # [5, 4, 3, 2, 1]
+</code></pre>
+<p><code>for</code> 会依次取出每个元素。</p>
+<pre><code class="language-python">for k in range(2, 10):
+    print(k)
+</code></pre>
+<h3>3. 循环 else 和布尔标识</h3>
+<p>循环的 <code>else</code> 不是 <code>if</code> 的 <code>else</code>。只有循环没有被 <code>break</code> 打断时才会执行。</p>
+<pre><code class="language-python">x = int(input())
+is_prime = True
+for k in range(2, int(x ** 0.5) + 1):
+    if x % k == 0:
+        is_prime = False
+        break
+print(is_prime)
+</code></pre>
+<p>用循环 <code>else</code> 可以少写一个标识变量：</p>
+<pre><code class="language-python">for k in range(2, int(x ** 0.5) + 1):
+    if x % k == 0:
+        print(&quot;composite&quot;)
+        break
+else:
+    print(&quot;prime&quot;)
+</code></pre>
+<h3>4. 素数枚举</h3>
+<p>素数是大于 1 且只能被 1 和自身整除的整数。判断素数时不用枚举到 <code>x - 1</code>，只需枚举到 <code>sqrt(x)</code>。原因是如果 <code>x = a * b</code>，那么 <code>a</code> 和 <code>b</code> 中至少有一个不大于 <code>sqrt(x)</code>。</p>
+<pre><code class="language-python">def is_prime(x):
+    if x &lt; 2:
+        return False
+    for k in range(2, int(x ** 0.5) + 1):
+        if x % k == 0:
+            return False
+    return True
+</code></pre>
+<p>输出区间内的素数：</p>
+<pre><code class="language-python">a, b = map(int, input().split())
+for x in range(a, b + 1):
+    if is_prime(x):
+        print(x)
+</code></pre>
+<h3>5. 最大公约数</h3>
+<p>枚举法从小到大记录能同时整除 <code>a</code> 和 <code>b</code> 的最大数：</p>
+<pre><code class="language-python">best = 1
+for k in range(1, min(a, b) + 1):
+    if a % k == 0 and b % k == 0:
+        best = k
+print(best)
+</code></pre>
+<p>但更高效的是辗转相除法，也就是欧几里得算法。它每一步把 <code>(a, b)</code> 缩小成 <code>(b, a % b)</code>，直到 <code>b</code> 为 0。</p>
+<pre><code class="language-python">a, b = map(int, input().split())
+while b:
+    a, b = b, a % b
+print(a)
+</code></pre>
+<p>这里的 <code>a, b = b, a % b</code> 是同步赋值。右边先全部算完，再一次性赋给左边变量，因此不会先用新的 <code>a</code> 去算 <code>a % b</code>。</p>
+<h3>6. 条件 while</h3>
+<p><code>while</code> 可以直接写循环条件，而不一定要用 <code>while True</code> 加 <code>break</code>。</p>
+<pre><code class="language-python">n = int(input())
+while n &gt; 0:
+    print(n)
+    n -= 1
+</code></pre>
+<p>条件必须在循环体里有机会变假，否则会死循环。</p>
+<h3>7. 多重循环枚举：凑硬币</h3>
+<p>问题：给定金额 <code>x</code>，用 1 分、2 分、5 分硬币凑出所有组合。</p>
+<pre><code class="language-python">x = int(input())
+for one in range(x + 1):
+    for two in range(x // 2 + 1):
+        for five in range(x // 5 + 1):
+            if one + 2 * two + 5 * five == x:
+                print(one, two, five)
+</code></pre>
+<p>注意上界。2 分硬币最多 <code>x // 2</code> 个，5 分硬币最多 <code>x // 5</code> 个。<code>range</code> 右端点不包含，所以要 <code>+ 1</code>。</p>
+<h3>8. 分解质因数</h3>
+<p>外层 <code>for</code> 枚举候选因子，内层 <code>while</code> 反复除尽当前因子。</p>
+<pre><code class="language-python">x = int(input())
+print(f&quot;{x} = 1&quot;, end=&quot;&quot;)
+n = x
+for k in range(2, n + 1):
+    while n % k == 0:
+        print(f&quot; × {k}&quot;, end=&quot;&quot;)
+        n //= k
+print()
+</code></pre>
+<p>这里不需要先判断 <code>k</code> 是否素数，因为合数因子会在更小的因子阶段被除尽。</p>
+<h3>9. 数字谜枚举</h3>
+<p>题目形如 <code>3?7 + ?5? = 892</code>，其中问号代表不同非零数字。可以枚举三个问号，验证等式。</p>
+<pre><code class="language-python">for a in range(1, 10):
+    for b in range(1, 10):
+        for c in range(1, 10):
+            if 307 + a * 10 + b * 100 + c * 10 + 5 == 892:
+                print(a, b, c)
+</code></pre>
+<p>实际题目要把数位对准，这里重点是枚举思想。</p>
+<h3>10. 二分求根</h3>
+<p>若函数在区间 <code>[a, b]</code> 连续，且 <code>f(a)</code> 与 <code>f(b)</code> 异号，则区间内至少有一个根。二分法每次取中点，根据中点函数值与端点符号关系保留有根的一半。</p>
+<pre><code class="language-python">import math
+
+a, b = 1.0, 2.0
+eps = 1e-6
+while True:
+    fa = a ** 3 - 3 * math.sin(a)
+    fb = b ** 3 - 3 * math.sin(b)
+    if fa * fb &gt; 0:
+        print(&quot;no root&quot;)
+        break
+    m = (a + b) / 2
+    fm = m ** 3 - 3 * math.sin(m)
+    if abs(fm) &lt; eps:
+        print(m)
+        break
+    if fm * fa &gt; 0:
+        a = m
+    else:
+        b = m
+</code></pre>
+<p>浮点数不要用 <code>f(m) == 0</code> 判断，要用 <code>abs(f(m)) &lt; eps</code>。</p>
+<h3>11. 牛顿法和弦截法</h3>
+<p>牛顿法用切线代替曲线，公式是 <code>x = x - f(x) / f'(x)</code>。求平方根等价于解 <code>x ** 2 - a = 0</code>。</p>
+<pre><code class="language-python">a = 3
+eps = 1e-3
+x = a / 2
+while True:
+    if abs(x ** 2 - a) &lt; eps:
+        break
+    x = (x + a / x) / 2
+print(x)
+</code></pre>
+<p>弦截法不需要导数，用最近两点连线近似切线。</p>
+<pre><code class="language-python">eps = 1e-3
+x_prev, x_curr = 1.0, 2.0
+while True:
+    f_prev = x_prev ** 2 - 2
+    f_curr = x_curr ** 2 - 2
+    if abs(f_curr) &lt; eps:
+        print(x_curr)
+        break
+    x_prev, x_curr = x_curr, x_curr - f_curr * (x_curr - x_prev) / (f_curr - f_prev)
+</code></pre>
+<p>注意分母 <code>f_curr - f_prev</code> 可能接近 0，工程上应判断或换初值。</p>
+<h3>连续二分的误差界</h3>
+<p>先区分“枚举所有可能”与“证明一批不可能”。试除到整数平方根要包括端点，否则漏掉 49 的因子 7。用 <code>math.isqrt(n)</code> 避免浮点取整。三角函数接收弧度，角度先用 <code>math.radians</code> 转换。</p>
+<p>连续函数端点异号时区间内至少有一根。每次保留异号的一半，做 k 次后中点误差不超过初始长度除以 2 的 k+1 次方。区间 [0,2] 要误差不超过 0.001，缩小 10 次即可。端点同号不能据此断定无根，例如 x² 在 [−1,1] 上。</p>
+<h3>动手验证 · W2</h3>
+<pre><code class="language-python"># 补充示例
+a, b = 0.0, 2.0
+eps = 0.001
+while True:
+    m = (a + b) / 2
+    if (b - a) / 2 &lt;= eps:
+        break
+    if m ** 2 &lt; 2:
+        a = m
+    else:
+        b = m
+print(m)
+</code></pre>
+<h2>W3 迭代与模拟</h2>
+<p>核心问题：精确解不可得或不必要时，如何得到足够好的结果？</p>
+<h3>1. if-elif-else</h3>
+<p>多个互斥分支用 <code>elif</code>。从上到下匹配，第一个成立的分支执行后，后面的不再检查。</p>
+<pre><code class="language-python">score = float(input())
+if score &gt;= 90:
+    grade = &quot;A&quot;
+elif score &gt;= 80:
+    grade = &quot;B&quot;
+elif score &gt;= 70:
+    grade = &quot;C&quot;
+elif score &gt;= 60:
+    grade = &quot;D&quot;
+else:
+    grade = &quot;F&quot;
+print(grade)
+</code></pre>
+<p>条件顺序很重要。上例必须从大到小判断，否则 <code>score &gt;= 60</code> 放在前面会把高分也判成 D。</p>
+<h3>2. 条件表达式</h3>
+<p>条件表达式的形式是 <code>值1 if 条件 else 值2</code>。它是一个表达式，不是控制语句。</p>
+<pre><code class="language-python">digit = int(a[-i]) if i &lt;= len(a) else 0
+</code></pre>
+<p>只有选中的一侧会被求值，这在大数加法补 0 时很有用。</p>
+<h3>3. def 函数</h3>
+<p><code>def</code> 把一段计算封装成可重复使用的函数。</p>
+<pre><code class="language-python">def add(a, b):
+    return a + b
+
+print(add(3, 4))
+</code></pre>
+<p>位置参数按顺序对应，关键字参数按名字对应。有默认值的参数要写在后面。</p>
+<pre><code class="language-python">def greet(name, title=&quot;同学&quot;):
+    return title + name
+
+greet(&quot;李&quot;)
+greet(&quot;李&quot;, title=&quot;老师&quot;)
+</code></pre>
+<p><code>return</code> 会立刻结束函数并返回结果。没有 <code>return</code> 的函数返回 <code>None</code>。函数内部给名字赋值默认是局部变量。</p>
+<h3>4. 类型注解和 docstring</h3>
+<p>类型注解给人看，不强制运行时检查。</p>
+<pre><code class="language-python">def secant(f, x0: float, x1: float, eps: float) -&gt; float:
+    x_prev, x_curr = x0, x1
+    while True:
+        f_prev = f(x_prev)
+        f_curr = f(x_curr)
+        if abs(f_curr) &lt; eps:
+            break
+        if f_curr == f_prev:
+            raise ValueError(&quot;两点函数值相同&quot;)
+        x_prev, x_curr = x_curr, x_curr - f_curr * (x_curr - x_prev) / (f_curr - f_prev)
+    return x_curr
+</code></pre>
+<h3>5. 高阶函数和 lambda</h3>
+<p>参数或返回值中出现函数，就是高阶函数。<code>secant(f, ...)</code> 接收函数 <code>f</code>，所以是高阶函数。</p>
+<pre><code class="language-python">def apply_twice(f, x):
+    return f(f(x))
+
+print(apply_twice(lambda x: x * x, 3))  # 81
+</code></pre>
+<p><code>lambda</code> 是匿名单表达式函数，适合短公式或 <code>key=</code>。</p>
+<pre><code class="language-python">root = secant(lambda x: x ** 2 - 2, 1.0, 2.0, 1e-3)
+</code></pre>
+<p><code>lambda</code> 里不能写语句块。</p>
+<h3>6. eval</h3>
+<p><code>eval</code> 可以把字符串当表达式求值，但不要用于用户输入或作业草稿。</p>
+<pre><code class="language-python">x = 1.5
+print(eval(&quot;x ** 2 - 2&quot;))
+</code></pre>
+<p>更安全的做法是把公式写成函数或 lambda。</p>
+<h3>7. random 模块</h3>
+<p>常用函数：</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>random.seed(a)</code></td>
+<td>固定随机种子，便于复现</td>
+</tr>
+<tr>
+<td><code>random.random()</code></td>
+<td>返回 <code>[0, 1)</code> 的浮点数</td>
+</tr>
+<tr>
+<td><code>random.uniform(a, b)</code></td>
+<td>返回区间内的随机浮点数</td>
+</tr>
+<tr>
+<td><code>random.randint(a, b)</code></td>
+<td>返回 <code>[a, b]</code> 内随机整数，端点都含</td>
+</tr>
+<tr>
+<td><code>random.randrange(start, stop, step)</code></td>
+<td>类似 <code>range</code> 规则，右端点不含</td>
+</tr>
+<tr>
+<td><code>random.choice(seq)</code></td>
+<td>从非空序列随机选一个</td>
+</tr>
+<tr>
+<td><code>random.shuffle(x)</code></td>
+<td>原地打乱可变序列</td>
+</tr>
+<tr>
+<td><code>random.sample(pop, k)</code></td>
+<td>无放回抽取 k 个</td>
+</tr>
+</tbody>
+</table>
+<p>蒙特卡洛估算圆周率：</p>
+<pre><code class="language-python">import random
+
+random.seed(42)
+n = 1000000
+inside = 0
+for _ in range(n):
+    x = random.random()
+    y = random.random()
+    if x * x + y * y &lt;= 1:
+        inside += 1
+print(4 * inside / n)
+</code></pre>
+<h3>8. 字符串作为序列</h3>
+<p>字符串是不可变序列。可以索引、切片、遍历，但不能改单个字符。</p>
+<pre><code class="language-python">s = &quot;hello&quot;
+print(s[0])
+print(s[-1])
+print(s[1:4])
+for ch in s:
+    print(ch)
+</code></pre>
+<p>常用方法和函数：</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>len(s)</code></td>
+<td>字符个数</td>
+</tr>
+<tr>
+<td><code>s.find(sub)</code></td>
+<td>找不到返回 -1</td>
+</tr>
+<tr>
+<td><code>s.index(sub)</code></td>
+<td>找不到抛 ValueError</td>
+</tr>
+<tr>
+<td><code>s.count(sub)</code></td>
+<td>子串出现次数</td>
+</tr>
+<tr>
+<td><code>s.startswith(prefix)</code></td>
+<td>是否以指定前缀开头</td>
+</tr>
+<tr>
+<td><code>s.endswith(suffix)</code></td>
+<td>是否以指定后缀结尾</td>
+</tr>
+<tr>
+<td><code>s.upper()</code></td>
+<td>全大写</td>
+</tr>
+<tr>
+<td><code>s.lower()</code></td>
+<td>全小写</td>
+</tr>
+<tr>
+<td><code>s.capitalize()</code></td>
+<td>首字母大写</td>
+</tr>
+<tr>
+<td><code>s.title()</code></td>
+<td>单词首字母大写</td>
+</tr>
+<tr>
+<td><code>s.swapcase()</code></td>
+<td>大小写互换</td>
+</tr>
+<tr>
+<td><code>s.replace(old, new)</code></td>
+<td>替换子串</td>
+</tr>
+<tr>
+<td><code>s.split(sep=None)</code></td>
+<td>按分隔符切分，默认空白</td>
+</tr>
+<tr>
+<td><code>sep.join(iterable)</code></td>
+<td>用分隔符拼接字符串元素</td>
+</tr>
+<tr>
+<td><code>s.strip()</code></td>
+<td>去两端空白</td>
+</tr>
+<tr>
+<td><code>s.lstrip()</code></td>
+<td>去左端空白</td>
+</tr>
+<tr>
+<td><code>s.rstrip()</code></td>
+<td>去右端空白</td>
+</tr>
+<tr>
+<td><code>ord(ch)</code></td>
+<td>字符转码点</td>
+</tr>
+<tr>
+<td><code>chr(i)</code></td>
+<td>码点转字符</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">text = &quot;1,2,3&quot;
+nums = text.split(&quot;,&quot;)
+joined = &quot;-&quot;.join(nums)
+print(nums, joined)
+print(ord(&quot;A&quot;), chr(65))
+</code></pre>
+<p>字符串拼接是造新串。需要频繁修改时，通常先用列表，最后用 <code>join</code>。</p>
+<h3>9. 迭代与数值终止条件</h3>
+<p>数值迭代不追求完全等于精确根，而是用容差 <code>eps</code> 判断足够接近。常见终止条件有两种：<code>abs(f(x)) &lt; eps</code> 或 <code>abs(x_new - x_old) &lt; eps</code>。</p>
+<pre><code class="language-python">eps = 1e-6
+max_iter = 100
+x = 1.0
+for _ in range(max_iter):
+    new_x = (x + 2/x)/2
+    if abs(new_x - x) &lt; eps:
+        x = new_x
+        break
+    x = new_x
+</code></pre>
+<h3>10. 大数加法</h3>
+<p>当数字太大超出普通类型范围时，可以用字符串逐位模拟竖式加法。Python 的 <code>int</code> 其实支持大整数，但这里训练的是逐位处理思想。</p>
+<pre><code class="language-python">def big_add(a, b):
+    result = &quot;&quot;
+    carry = 0
+    i = 1
+    while i &lt;= max(len(a), len(b)) or carry:
+        digit_a = int(a[-i]) if i &lt;= len(a) else 0
+        digit_b = int(b[-i]) if i &lt;= len(b) else 0
+        total = digit_a + digit_b + carry
+        result = str(total % 10) + result
+        carry = total // 10
+        i += 1
+    return result
+</code></pre>
+<p>简单模拟乘法可以先重复加法。</p>
+<pre><code class="language-python">a = &quot;123&quot;
+b = 45
+for _ in range(b - 1):
+    a = big_add(a, a)
+print(a)
+</code></pre>
+<h3>从求根到随机试验和竖式</h3>
+<p><strong>求根三选一</strong>　牛顿法在 x 处作切线，下一点是 <code>x-f(x)/df(x)</code>。弦截法把导数换成两点斜率。光滑函数的简单根附近，初值足够好时牛顿法通常二次收敛，弦截法的阶约 1.618。二分每轮把区间宽度减半。牛顿法导数为零、弦截法两次函数值相等都可能中断。步长很小也可能只是舍入导致停滞，需同时检查残差与迭代上限。</p>
+<p><strong>模拟</strong>　单位正方形里均匀撒点，落在四分之一圆内的概率是 π/4。命中指示量的均值估计概率，随机误差的典型尺度随样本量按 1/√n 缩小。误差想缩到十分之一，约需百倍样本。类似地，在 [a,b] 均匀采样，函数值均值乘区间长度估计定积分。</p>
+<p><strong>竖式</strong>　逆序后下标就是十进制位权指数。以 12×34 为例，未进位数组是 [8,10,3,0]，进位后 [8,0,4,0]，倒读得 408。m 位乘 n 位耗时 O(mn)，额外空间 O(m+n)。</p>
+<h3>动手验证 · W3</h3>
+<pre><code class="language-python"># 补充示例
+def big_mul(a, b):
+    result = [0] * (len(a) + len(b))
+    for i in range(len(a)):
+        for j in range(len(b)):
+            digit_a = int(a[-i - 1])
+            digit_b = int(b[-j - 1])
+            result[i + j] += digit_a * digit_b
+    for i in range(len(result) - 1):
+        carry = result[i] // 10
+        result[i] %= 10
+        result[i + 1] += carry
+    return &quot;&quot;.join(map(str, result[::-1])).lstrip(&quot;0&quot;) or &quot;0&quot;
+
+print(big_mul(&quot;12&quot;, &quot;34&quot;))  # 408
+</code></pre>
+<h2>W4 序列与查找</h2>
+<p>核心问题：有序和查找有什么关系？不同结构分别适合哪些操作？</p>
+<h3>1. list 列表</h3>
+<p>列表是可变序列，元素有序、可重复，按下标访问。</p>
+<pre><code class="language-python">lst = []
+lst.append(1)
+lst.append(2)
+lst[0] = 99
+print(lst)
+</code></pre>
+<p>索引从 0 开始，负索引表示从末尾倒数。</p>
+<pre><code class="language-python">lst = [10, 20, 30, 40]
+print(lst[0], lst[-1])
+print(lst[1:3])
+print(lst[:2])
+print(lst[2:])
+print(lst[::-1])
+</code></pre>
+<p>切片是左闭右开，得到新列表。</p>
+<p>常用列表方法：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>append(x)</code></td>
+<td>末尾追加一个元素</td>
+</tr>
+<tr>
+<td><code>extend(iterable)</code></td>
+<td>逐个追加多个元素</td>
+</tr>
+<tr>
+<td><code>insert(i, x)</code></td>
+<td>在下标 i 处插入</td>
+</tr>
+<tr>
+<td><code>remove(x)</code></td>
+<td>删除第一个等于 x 的元素</td>
+</tr>
+<tr>
+<td><code>pop()</code></td>
+<td>弹出末尾元素</td>
+</tr>
+<tr>
+<td><code>pop(i)</code></td>
+<td>弹出并返回指定位置元素</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>清空列表</td>
+</tr>
+<tr>
+<td><code>index(x)</code></td>
+<td>查找元素首次下标</td>
+</tr>
+<tr>
+<td><code>count(x)</code></td>
+<td>统计元素个数</td>
+</tr>
+<tr>
+<td><code>sort()</code></td>
+<td>原地排序</td>
+</tr>
+<tr>
+<td><code>reverse()</code></td>
+<td>原地反转</td>
+</tr>
+</tbody>
+</table>
+<p>注意 <code>append</code> 和 <code>extend</code> 的区别：<code>append([3,4])</code> 会把整个列表作为一个元素，<code>extend([3,4])</code> 会拆开加入。</p>
+<pre><code class="language-python">a = [1, 2]
+a.append([3, 4])
+print(a)  # [1, 2, [3, 4]]
+
+b = [1, 2]
+b.extend([3, 4])
+print(b)  # [1, 2, 3, 4]
+</code></pre>
+<p>别名和拷贝很重要。<code>b = a</code> 让两个名字指向同一个列表对象，<code>b = a[:]</code> 或 <code>b = a.copy()</code> 创建新列表。</p>
+<h3>2. tuple 元组</h3>
+<p>元组是不可变序列，适合表示一组绑定在一起的数据。</p>
+<pre><code class="language-python">t = (1, 2, 3)
+one = (1,)
+packed = 1, 2, 3
+</code></pre>
+<p>单元素元组必须有逗号。元组可以索引、切片、遍历，但没有 <code>append</code> 等修改方法。</p>
+<pre><code class="language-python">x, y = (10, 20)
+</code></pre>
+<h3>3. 常用序列函数</h3>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>len(lst)</code></td>
+<td>元素个数</td>
+</tr>
+<tr>
+<td><code>min(lst)</code></td>
+<td>最小值</td>
+</tr>
+<tr>
+<td><code>max(lst)</code></td>
+<td>最大值</td>
+</tr>
+<tr>
+<td><code>sum(lst)</code></td>
+<td>求和</td>
+</tr>
+<tr>
+<td><code>sorted(lst)</code></td>
+<td>返回新排序列表</td>
+</tr>
+<tr>
+<td><code>reversed(lst)</code></td>
+<td>反向迭代器</td>
+</tr>
+<tr>
+<td><code>enumerate(lst)</code></td>
+<td>同时给出下标和元素</td>
+</tr>
+<tr>
+<td><code>zip(a, b)</code></td>
+<td>按位置配对多个序列</td>
+</tr>
+<tr>
+<td><code>any(lst)</code></td>
+<td>有一个真则为真</td>
+</tr>
+<tr>
+<td><code>all(lst)</code></td>
+<td>全部为真才为真</td>
+</tr>
+</tbody>
+</table>
+<p><code>min</code>、<code>max</code>、<code>sorted</code> 都可以接 <code>key=</code>。<code>key</code> 是一个单参数函数，用来决定比较依据。</p>
+<pre><code class="language-python">words = [&quot;apple&quot;, &quot;banana&quot;, &quot;pear&quot;]
+print(max(words, key=len))
+print(sorted(words, key=lambda s: -len(s)))
+</code></pre>
+<h3>4. 参数打包与解包</h3>
+<p>定义函数时，<code>*args</code> 收集多余位置参数为元组，<code>**kwargs</code> 收集多余关键字参数为字典。</p>
+<pre><code class="language-python">def f(a, *args, **kwargs):
+    print(a, args, kwargs)
+
+f(1, 2, 3, eps=1e-3)
+</code></pre>
+<p>调用时 <code>*lst</code> 把列表拆开，<code>**d</code> 把字典按关键字拆开。</p>
+<pre><code class="language-python">lst = [1, 5, 3]
+print(max(*lst))  # 等价 max(1, 5, 3)
+</code></pre>
+<h3>5. 大 O 记号</h3>
+<p>大 O 描述增长趋势。</p>
+<table>
+<thead>
+<tr>
+<th>复杂度</th>
+<th>含义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>O(1)</code></td>
+<td>常数时间</td>
+<td>列表按索引访问</td>
+</tr>
+<tr>
+<td><code>O(log n)</code></td>
+<td>对数时间</td>
+<td>二分查找</td>
+</tr>
+<tr>
+<td><code>O(n)</code></td>
+<td>线性时间</td>
+<td>线性查找、找最值</td>
+</tr>
+<tr>
+<td><code>O(n log n)</code></td>
+<td>线性对数</td>
+<td>归并排序</td>
+</tr>
+</tbody>
+</table>
+<h3>6. 找最值</h3>
+<pre><code class="language-python">def find_max(lst):
+    if len(lst) == 0:
+        return None
+    current_max = lst[0]
+    for item in lst[1:]:
+        if item &gt; current_max:
+            current_max = item
+    return current_max
+</code></pre>
+<p>找最大值下标：</p>
+<pre><code class="language-python">def find_max_index(lst):
+    if not lst:
+        return -1
+    max_idx = 0
+    for i in range(1, len(lst)):
+        if lst[i] &gt; lst[max_idx]:
+            max_idx = i
+    return max_idx
+</code></pre>
+<h3>7. 线性查找</h3>
+<p>线性查找不要求数据有序，时间复杂度 <code>O(n)</code>。</p>
+<pre><code class="language-python">def linear_search(lst, target):
+    for i in range(len(lst)):
+        if lst[i] == target:
+            return i
+    return -1
+</code></pre>
+<p>查找所有出现位置：</p>
+<pre><code class="language-python">def linear_search_all(lst, target):
+    result = []
+    for i in range(len(lst)):
+        if lst[i] == target:
+            result.append(i)
+    return tuple(result)
+</code></pre>
+<h3>8. 二分查找</h3>
+<p>二分查找要求数据有序，时间复杂度 <code>O(log n)</code>。每次把查找范围缩小一半。</p>
+<pre><code class="language-python">def binary_search(lst, target):
+    left, right = 0, len(lst) - 1
+    while left &lt;= right:
+        mid = (left + right) // 2
+        if lst[mid] == target:
+            return mid
+        if lst[mid] &lt; target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+</code></pre>
+<p>如果先排序，返回的下标对应的是排序后的列表，不再是原列表下标。</p>
+<h3>9. Markdown 与 MathJax 报告</h3>
+<p>报告里表格要用竖线写，代码要用三反引号围起来，公式用 <code>$...$</code> 或 <code>$$...$$</code>。</p>
+<pre><code class="language-markdown">| 策略 | 比较次数 |
+|:---|---:|
+| 线性 | 6 |
+| 二分 | 2 |
+</code></pre>
+<p>复杂度可以写成 <code>$O(n)$</code> 或 <code>$O(\log n)$</code>。</p>
+<h3>查找第一个满足条件的位置</h3>
+<p>升序数组中维护左闭右开区间。左界以前都小于 x，右界起都大于等于 x。等于时保留中点作为可能答案，令 <code>right = mid</code>。退出位置允许等于 n，要判断存在还需 <code>i &lt; len(lst) and lst[i] == target</code>。</p>
+<p><strong>手推</strong>　[1,3,3,5] 找 3，区间依次为 [0,4) → [0,2) → [0,1) → [1,1)，答案 1。普通二分命中立即返回可能得到 2。</p>
+<p><strong>别名</strong>　<code>a=[[0]*2]*3</code> 的三行引用同一个列表。修改一行三行都会变；<code>a[:]</code> 也只复制外层。独立建行写 <code>[[0]*2 for _ in range(3)]</code>。列表排序 <code>a.sort()</code> 原地修改并返回 None，<code>sorted(a)</code> 返回新列表。</p>
+<h3>动手验证 · W4</h3>
+<pre><code class="language-python"># 补充示例
+def lower_bound(lst, target):
+    left, right = 0, len(lst)
+    while left &lt; right:
+        mid = (left + right) // 2
+        if lst[mid] &lt; target:
+            left = mid + 1
+        else:
+            right = mid
+    return left
+
+print(lower_bound([1, 3, 3, 5], 3))  # 1
+</code></pre>
+<h2>W5 哈希</h2>
+<p>核心问题：如何通过键直接定位数据？</p>
+<h3>1. 哈希思想</h3>
+<p>哈希表把键转换成索引，从而实现平均 <code>O(1)</code> 查找。简单哈希函数常取模，例如数字 ID 对表长取模。</p>
+<pre><code class="language-python">def hash_func(key, table_size):
+    num = int(key.split(&quot;-&quot;)[1])
+    return num % table_size
+</code></pre>
+<p>表长常选质数，可以减少冲突聚集。</p>
+<h3>2. 冲突处理</h3>
+<p>不同键可能映射到同一个槽位，这就是哈希冲突。</p>
+<p>开链法：每个槽位是一个列表，冲突时追加到列表末尾。</p>
+<pre><code class="language-python">table_size = 13
+hash_table = [[] for _ in range(table_size)]
+
+def insert(key, value):
+    idx = hash_func(key, table_size)
+    hash_table[idx].append((key, value))
+
+def hash_lookup(hash_table, key, table_size):
+    idx = hash_func(key, table_size)
+    slot = hash_table[idx]
+    for k, v in slot:
+        if k == key:
+            return v
+    return None
+</code></pre>
+<p>线性探测：冲突时向后找空位。</p>
+<pre><code class="language-python">def insert_probe(hash_table, key, value, table_size):
+    idx = hash_func(key, table_size)
+    for _ in range(table_size):
+        if hash_table[idx] is None or hash_table[idx][0] == key:
+            hash_table[idx] = (key, value)
+            return
+        idx = (idx + 1) % table_size
+    raise OverflowError(&quot;table full&quot;)
+</code></pre>
+<h3>3. dict 字典</h3>
+<p>字典是键到值的映射，底层是哈希表。键必须可哈希，例如整数、浮点数、字符串、布尔值或由不可变元素组成的元组。列表、字典、集合不能作键。</p>
+<pre><code class="language-python">sensor = {&quot;S-042&quot;: 28.1}
+sensor[&quot;S-117&quot;] = 24.2
+print(sensor.get(&quot;S-999&quot;, &quot;未找到&quot;))
+print(&quot;S-042&quot; in sensor)
+del sensor[&quot;S-042&quot;]
+</code></pre>
+<p>常用字典方法：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d[k]</code></td>
+<td>取值或赋值；取值时键不存在会 KeyError</td>
+</tr>
+<tr>
+<td><code>d.get(k, default)</code></td>
+<td>安全取值，不存在返回默认值</td>
+</tr>
+<tr>
+<td><code>d.setdefault(k, default)</code></td>
+<td>不存在时插入默认值</td>
+</tr>
+<tr>
+<td><code>d.update(other)</code></td>
+<td>批量更新，同键覆盖</td>
+</tr>
+<tr>
+<td><code>d.pop(k)</code></td>
+<td>删除并返回对应值</td>
+</tr>
+<tr>
+<td><code>d.popitem()</code></td>
+<td>删除一对，CPython 中通常是最后插入的一对</td>
+</tr>
+<tr>
+<td><code>d.clear()</code></td>
+<td>清空</td>
+</tr>
+<tr>
+<td><code>d.copy()</code></td>
+<td>浅拷贝</td>
+</tr>
+<tr>
+<td><code>d.keys()</code></td>
+<td>键视图</td>
+</tr>
+<tr>
+<td><code>d.values()</code></td>
+<td>值视图</td>
+</tr>
+<tr>
+<td><code>d.items()</code></td>
+<td>键值对视图</td>
+</tr>
+</tbody>
+</table>
+<p>遍历字典时，默认遍历键。</p>
+<pre><code class="language-python">for k in d:
+    print(k, d[k])
+
+for k, v in d.items():
+    print(k, v)
+</code></pre>
+<h3>4. set 集合</h3>
+<p>集合只关心成员是否存在。元素唯一、无序、必须可哈希。空集合是 <code>set()</code>，不是 <code>{}</code>。</p>
+<pre><code class="language-python">s = set()
+s.add(1)
+s.add(2)
+s.discard(1)
+print(2 in s)
+</code></pre>
+<p>集合运算：</p>
+<table>
+<thead>
+<tr>
+<th>运算</th>
+<th>符号</th>
+<th>方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并集</td>
+<td><code>\|</code></td>
+<td><code>union</code></td>
+</tr>
+<tr>
+<td>交集</td>
+<td><code>&amp;</code></td>
+<td><code>intersection</code></td>
+</tr>
+<tr>
+<td>差集</td>
+<td><code>-</code></td>
+<td><code>difference</code></td>
+</tr>
+<tr>
+<td>对称差</td>
+<td><code>^</code></td>
+<td><code>symmetric_difference</code></td>
+</tr>
+<tr>
+<td>子集</td>
+<td><code>&lt;=</code></td>
+<td><code>issubset</code></td>
+</tr>
+<tr>
+<td>超集</td>
+<td><code>&gt;=</code></td>
+<td><code>issuperset</code></td>
+</tr>
+<tr>
+<td>无交集</td>
+<td>无</td>
+<td><code>isdisjoint</code></td>
+</tr>
+</tbody>
+</table>
+<p>查重一行代码：</p>
+<pre><code class="language-python">has_duplicate = len(lst) != len(set(lst))
+</code></pre>
+<h3>5. 词频统计</h3>
+<pre><code class="language-python">count = {}
+for word in text.split():
+    count[word] = count.get(word, 0) + 1
+print(count)
+</code></pre>
+<p>不要写 <code>count[word] += 1</code>，第一次遇到该词会 KeyError。</p>
+<p>从文件读词频：</p>
+<pre><code class="language-python">count = {}
+f = open(&quot;fox.txt&quot;)
+for line in f:
+    for word in line.split():
+        count[word] = count.get(word, 0) + 1
+f.close()
+</code></pre>
+<p>文件对象可以按行遍历。本周手动 <code>close</code>，后续会讲 <code>with</code>。</p>
+<h3>6. 寻找单身汉</h3>
+<p>绝大多数元素成对出现，只有一个元素落单。</p>
+<pre><code class="language-python">def find_single(lst):
+    count = {}
+    for item in lst:
+        count[item] = count.get(item, 0) + 1
+    for item, c in count.items():
+        if c == 1:
+            return item
+    return None
+</code></pre>
+<p>两个单身汉：</p>
+<pre><code class="language-python">def find_two_singles(lst):
+    count = {}
+    for item in lst:
+        count[item] = count.get(item, 0) + 1
+    result = []
+    for item, c in count.items():
+        if c == 1:
+            result.append(item)
+    return result
+</code></pre>
+<h3>7. 两数之和</h3>
+<p>这里的 seen 存「还缺的数 → 先前下标」。例如 [3, 3] 凑 6，第一轮先查 3，没找到才存入 {3: 0}；第二轮查 3 就得到 [0, 1]。先存再查会让第一个 3 匹配自己。</p>
+<pre><code class="language-python">def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        if x in seen:
+            return [seen[x], i]
+        seen[target - x] = i
+    return []
+</code></pre>
+<h3>8. 作用域和 global</h3>
+<p>函数内赋值默认创建局部变量。要给全局名赋新值，必须写 <code>global</code>。</p>
+<pre><code class="language-python">count = 0
+
+def bump():
+    global count
+    count += 1
+</code></pre>
+<p>更好的写法是参数进、返回值出。</p>
+<h3>9. 异常</h3>
+<p>缺键会抛 <code>KeyError</code>，文件不存在会抛 <code>FileNotFoundError</code>。</p>
+<pre><code class="language-python">try:
+    f = open(&quot;fox.txt&quot;)
+except FileNotFoundError:
+    print(&quot;文件不存在&quot;)
+else:
+    for line in f:
+        print(line, end=&quot;&quot;)
+    f.close()
+</code></pre>
+<p>词频缺键应优先用 <code>get</code>，不要靠捕获异常当控制流。不要用裸 <code>except: pass</code> 吞掉错误。</p>
+<h3>重复键、众数与建表成本</h3>
+<p>要保留全部位置，用值映射到下标列表。只保留首次用 <code>d.setdefault(x,i)</code>，每次覆盖会留下末次。非空数据取首个出现的并列众数可写 <code>max(d,key=lambda x:len(d[x]))</code>，这里 d 是下方函数的返回值。</p>
+<p>查 q 次，线性扫描最坏 O(qn)，先排序再二分 O(n log n + q log n)，哈希平均 O(n+q)，另用 O(n) 空间。若建表耗时 B，单次扫描 L、查表 H，只有 L&gt;H 且 q&gt;B/(L−H) 时建表才更省时。哈希碰撞严重时单次操作可退化到 O(n)。集合元素、字典键都必须可哈希，含列表的元组也不行。</p>
+<h3>动手验证 · W5</h3>
+<pre><code class="language-python"># 补充示例
+def index_all(lst):
+    result = {}
+    for i in range(len(lst)):
+        result.setdefault(lst[i], []).append(i)
+    return result
+
+print(index_all([4, 2, 4])[4])  # [0, 2]
+</code></pre>
+<h2>W6 递归</h2>
+<p>核心问题：如何用更小的同类问题描述当前问题？</p>
+<h3>1. 递归四基础</h3>
+<table>
+<thead>
+<tr>
+<th>基础</th>
+<th>含义</th>
+<th>缺了会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base Case</td>
+<td>最小规模直接返回</td>
+<td>无限递归，RecursionError</td>
+</tr>
+<tr>
+<td>Make Progress</td>
+<td>每次调用规模变小</td>
+<td>无法到达终止条件</td>
+</tr>
+<tr>
+<td>Always Believe</td>
+<td>相信子问题已解决</td>
+<td>写不动，容易陷入展开</td>
+</tr>
+<tr>
+<td>Compound Interest</td>
+<td>同一子问题不重复算</td>
+<td>树状递归指数爆炸</td>
+</tr>
+</tbody>
+</table>
+<p>递归模板：</p>
+<pre><code class="language-python">def solve(n):
+    if base_condition(n):
+        return direct_answer
+    sub = solve(smaller(n))
+    return combine(n, sub)
+</code></pre>
+<h3>2. 汉诺塔</h3>
+<p>把 <code>n</code> 个盘从 <code>source</code> 移到 <code>target</code>，需要借助 <code>aux</code>。步骤是：先把上面 <code>n - 1</code> 个盘移到 <code>aux</code>，再把最大盘移到 <code>target</code>，最后把 <code>n - 1</code> 个盘从 <code>aux</code> 移到 <code>target</code>。</p>
+<pre><code class="language-python">def hanoi(n, source, target, aux):
+    if n &gt; 0:
+        hanoi(n - 1, source, aux, target)
+        print(f&quot;move {n} from {source} to {target}&quot;)
+        hanoi(n - 1, aux, target, source)
+</code></pre>
+<h3>3. 阶乘</h3>
+<p><code>n! = n * (n - 1)!</code>，Base Case 是 <code>0! = 1</code> 或 <code>1! = 1</code>。</p>
+<pre><code class="language-python">def factorial(n):
+    if n == 0 or n == 1:
+        return 1
+    return n * factorial(n - 1)
+</code></pre>
+<p><code>factorial(5)</code> 会先递进到 Base Case，再回归时逐步乘回来。</p>
+<h3>4. 线性递归与尾递归</h3>
+<p>每次只调用一次自己是线性递归。如果递归调用是最后一步，返回前不再做额外计算，就是尾递归。</p>
+<pre><code class="language-python">def gcd(x, y):
+    if y == 0:
+        return x
+    return gcd(y, x % y)
+</code></pre>
+<p>尾递归可以改写成循环。</p>
+<pre><code class="language-python">def gcd_iter(x, y):
+    while y != 0:
+        x, y = y, x % y
+    return x
+</code></pre>
+<p>Python 不保证自动消除尾递归，工程上常手动改成循环。</p>
+<h3>5. 树状递归与记忆化</h3>
+<p>斐波那契每次调用两个子问题，形成调用树。</p>
+<pre><code class="language-python">def fib(n):
+    if n &lt;= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+</code></pre>
+<p>朴素版会重复计算大量子问题。用字典记忆化可以把时间复杂度降为 <code>O(n)</code>。</p>
+<pre><code class="language-python">def fib_memo(n, memo=None):
+    if memo is None:
+        memo = {}
+    if n in memo:
+        return memo[n]
+    if n &lt;= 1:
+        result = n
+    else:
+        result = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
+    memo[n] = result
+    return result
+</code></pre>
+<p>也可以用 <code>functools.lru_cache</code>。</p>
+<pre><code class="language-python">from functools import lru_cache
+
+@lru_cache(malstize=None)
+def fib(n):
+    if n &lt;= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+</code></pre>
+<p>装饰后参数必须可哈希。多组测试之间可以用 <code>fib.cache_clear()</code>。</p>
+<h3>6. 整行杨辉三角</h3>
+<p><code>pascal(n)</code> 返回第 n 行整个列表。上一行只计算一次，存进变量再拼本行。</p>
+<pre><code class="language-python">def pascal(n):
+    if n == 0:
+        return [1]
+    prev = pascal(n - 1)
+    row = [1]
+    for i in range(len(prev) - 1):
+        row.append(prev[i] + prev[i + 1])
+    row.append(1)
+    return row
+</code></pre>
+<p>迭代版：</p>
+<pre><code class="language-python">def pascal_iter(n):
+    row = [1]
+    for _ in range(n):
+        new_row = [1]
+        for j in range(len(row) - 1):
+            new_row.append(row[j] + row[j + 1])
+        new_row.append(1)
+        row = new_row
+    return row
+</code></pre>
+<h3>7. 函数默认参数和注解</h3>
+<p>默认参数在定义时求值一次。不要把可变对象当默认值。</p>
+<pre><code class="language-python">def f(x, items=None):
+    if items is None:
+        items = []
+    items.append(x)
+    return items
+</code></pre>
+<p>注解：</p>
+<pre><code class="language-python">def fib(n: int) -&gt; int:
+    if n &lt; 2: return n
+    return fib(n-1) + fib(n-2)
+</code></pre>
+<h3>从递归式推回循环</h3>
+<p>用函数契约解释递归调用，先写最小输入，再验证每条分支都更接近它。汉诺塔移动次数 M(n)=2M(n−1)+1=2ⁿ−1，最大同时存在的调用层数是 O(n)。总调用次数和栈深是两笔账。</p>
+<p>斐波那契朴素递归会重复算同一项，记忆化后只有 n+1 个状态，时间和空间均 O(n)。下面循环在第 i 次更新前保存 F(i)、F(i+1)，只保留两项。按定长整数运算计 O(n) 时间、O(1) 个变量。Python 不自动消除尾调用，尾递归也会耗栈。</p>
+<p>整行杨辉三角只递归一次取上一行，生成至第 n 行共处理 1+2+…+(n+1) 个元素，时间 O(n²)。若只需最终一行，迭代滚动可用 O(n) 空间。</p>
+<h3>动手验证 · W6</h3>
+<pre><code class="language-python"># 补充示例
+def fib_iter(n):
+    a, b = 0, 1
+    for i in range(n):
+        a, b = b, a + b
+    return a
+
+print(fib_iter(8))  # 21
+</code></pre>
+<h2>W7 分治算法</h2>
+<p>核心问题：问题切成两半后，只走一边还是两半都做完再合并？</p>
+<h3>1. 减治与分治</h3>
+<p>减治通常只产生一个子问题，子问题的解就是原问题的解，例如二分查找。分治会产生多个子问题，并且需要合并，例如归并排序。</p>
+<h3>2. 递归版二分查找</h3>
+<p>递归版二分查找是尾递归。</p>
+<pre><code class="language-python">def binary_search_rec(lst, target, left, right):
+    if left &gt; right:
+        return -1
+    mid = (left + right) // 2
+    if lst[mid] == target:
+        return mid
+    if lst[mid] &lt; target:
+        return binary_search_rec(lst, target, mid + 1, right)
+    return binary_search_rec(lst, target, left, mid - 1)
+
+def binary_search(lst, target):
+    return binary_search_rec(lst, target, 0, len(lst) - 1)
+</code></pre>
+<p>尾递归可以改循环。</p>
+<pre><code class="language-python">def binary_search_iter(lst, target):
+    left, right = 0, len(lst) - 1
+    while left &lt;= right:
+        mid = (left + right) // 2
+        if lst[mid] == target:
+            return mid
+        if lst[mid] &lt; target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+</code></pre>
+<h3>3. 归并排序</h3>
+<p>归并排序分三步：对半分，递归排两半，合并两个有序列表。</p>
+<pre><code class="language-python">def merge_sort(arr):
+    if len(arr) &lt;= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)
+</code></pre>
+<p>合并两个有序列表：</p>
+<pre><code class="language-python">def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
+</code></pre>
+<p><code>&lt;=</code> 保证相等时先取左半，有利于稳定性。漏掉最后的 <code>extend</code> 是高频错误。</p>
+<p><code>arr[:mid]</code> 是切片拷贝，不是窗口。下面保留单函数区间版，整个递归过程共用一个 arr。左右区间分别是 [left, mid) 和 [mid, right)。递归完成时，两个区间在原数组上已经有序。</p>
+<pre><code class="language-python">def merge_sort(arr, left=0, right=None):
+    if right is None:
+        right = len(arr)
+
+    if right - left &lt;= 1:
+        return arr
+
+    mid = (left + right) // 2
+    merge_sort(arr, left, mid)
+    merge_sort(arr, mid, right)
+
+    i, j = left, mid
+    temp = []
+
+    while i &lt; mid and j &lt; right:
+        if arr[i] &lt;= arr[j]:
+            temp.append(arr[i])
+            i += 1
+        else:
+            temp.append(arr[j])
+            j += 1
+
+    temp.extend(arr[i:mid])
+    temp.extend(arr[j:right])
+
+    arr[left:right] = temp
+    return arr
+</code></pre>
+<p><strong>手推边界</strong>　只对 [9, 4, 2, 8] 的区间 [1, 3) 排序，结果应为 [9, 2, 4, 8]。取走右侧的 2 后，j 已等于 3，右半段剩余部分应为空，所以必须截止到 right，写成 arr[j:] 会把区间外的 8 也拼进来。这个版本避免了递归时切分子列表，合并仍需 temp，尾部切片也有拷贝开销。返回 arr 便于打印；递归调用无需接住返回值，因为切片赋值已改动原列表。</p>
+<h3>4. 跨中点最大子段和</h3>
+<p>最大连续子段和可能出现在左半、右半或穿过中点。前两种交给子问题，第三种在本层处理。</p>
+<pre><code class="language-python">def max_crossing(arr, lo, mid, hi):
+    best_l = arr[mid - 1]
+    s = best_l
+    for i in range(mid - 2, lo - 1, -1):
+        s += arr[i]
+        best_l = max(best_l, s)
+    best_r = arr[mid]
+    s = best_r
+    for j in range(mid + 1, hi):
+        s += arr[j]
+        best_r = max(best_r, s)
+    return best_l + best_r
+
+def max_subarray(arr, lo, hi):
+    if hi - lo == 1:
+        return arr[lo]
+    mid = (lo + hi) // 2
+    return max(
+        max_subarray(arr, lo, mid),
+        max_subarray(arr, mid, hi),
+        max_crossing(arr, lo, mid, hi),
+    )
+</code></pre>
+<h3>5. 逆序对</h3>
+<p>逆序对指 <code>i &lt; j</code> 且 <code>arr[i] &gt; arr[j]</code>。归并排序在合并时左右两半已有序，取右半元素时，左半剩余元素都比它大，可以一次性计数。</p>
+<pre><code class="language-python">def merge_count(left, right):
+    result = []
+    i = j = inv = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+            inv += len(left) - i
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result, inv
+
+def inversions(arr):
+    if len(arr) &lt;= 1:
+        return arr, 0
+    mid = len(arr) // 2
+    left, c1 = inversions(arr[:mid])
+    right, c2 = inversions(arr[mid:])
+    merged, c3 = merge_count(left, right)
+    return merged, c1 + c2 + c3
+</code></pre>
+<p><code>return merged, total</code> 实际返回元组，调用处可以拆成两个变量。</p>
+<h3>6. 快速排序</h3>
+<p>快速排序先选基准，把更小的放左、更大的放右，再递归两侧。</p>
+<pre><code class="language-python">def quick_sort(arr):
+    if len(arr) &lt;= 1:
+        return arr
+    pivot = arr[0]
+    left = [x for x in arr[1:] if x &lt; pivot]
+    right = [x for x in arr[1:] if x &gt;= pivot]
+    return quick_sort(left) + [pivot] + quick_sort(right)
+</code></pre>
+<p>基准必须从参与分区的数组中排除，所以这里用 <code>arr[1:]</code>。首元素作基准时，已排序输入会退化，可以随机选基准或用三路分区。</p>
+<pre><code class="language-python">import random
+
+def quick_sort_random(arr):
+    if len(arr) &lt;= 1:
+        return arr
+    pivot = random.choice(arr)
+    less = [x for x in arr if x &lt; pivot]
+    equal = [x for x in arr if x == pivot]
+    greater = [x for x in arr if x &gt; pivot]
+    return quick_sort_random(less) + equal + quick_sort_random(greater)
+</code></pre>
+<h3>7. 杨辉三角格子版</h3>
+<p><code>pascal(n, k)</code> 返回第 n 行第 k 个数。两侧都是 1，中间是上一行两个肩膀之和。</p>
+<pre><code class="language-python">def pascal(n, k):
+    if k == 0 or k == n:
+        return 1
+    return pascal(n - 1, k - 1) + pascal(n - 1, k)
+</code></pre>
+<p>用 <code>(n, k)</code> 作记忆化键。</p>
+<pre><code class="language-python">def pascal_memo(n, k, memo=None):
+    if memo is None:
+        memo = {}
+    if (n, k) in memo:
+        return memo[(n, k)]
+    if k == 0 or k == n:
+        return 1
+    memo[(n, k)] = pascal_memo(n - 1, k - 1, memo) + pascal_memo(n - 1, k, memo)
+    return memo[(n, k)]
+</code></pre>
+<h3>逆序对的计数时机</h3>
+<p>左右半段各自排序后，右侧当前值若严格小于左侧当前值，也小于左侧余下全部元素，所以一次加 <code>len(left) - i</code>。相等先拿左边，避免把相等对算进去，同时保持稳定性。例 [3,1,2,1] 内部各 1 对，跨段 2 对，总共 4 对。</p>
+<p>二分只走一半且每层 O(1)，归并走两半且每层共 O(n)，分别得到 O(log n) 和 O(n log n)。二分递归若每次复制切片，复制总量可达 O(n)。快排选首项遇到有序输入可能递归 n 层；重复多时分成小于、等于、大于三组，仅递归两侧。</p>
+<p><strong>最大子段和</strong>　非空区间必须三选一，完全在左、完全在右、跨界。跨界必须是左后缀加右前缀。全负数组 [−5,−2] 应得 −2，不能默认允许空段。</p>
+<h3>动手验证 · W7</h3>
+<pre><code class="language-python">arr = [3, 1, 2, 1]
+result, count = inversions(arr)
+print(result, count)  # [1, 1, 2, 3] 4
+</code></pre>
+<h2>W8 简单线性数据结构</h2>
+<p>核心问题：数据按什么顺序进出？用什么结构才快？</p>
+<h3>1. 数组与链表</h3>
+<p>数组是连续存放，按下标访问快；链表结点分散存放，通过引用连接。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>数组</th>
+<th>链表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按下标访问</td>
+<td><code>O(1)</code></td>
+<td><code>O(n)</code></td>
+</tr>
+<tr>
+<td>头部插入</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+</tr>
+<tr>
+<td>已知位置插入删除</td>
+<td><code>O(n)</code></td>
+<td><code>O(1)</code></td>
+</tr>
+<tr>
+<td>内存</td>
+<td>连续</td>
+<td>分散</td>
+</tr>
+</tbody>
+</table>
+<p>Python 常用 <code>list</code> 表现数组形态，两端都要快时用 <code>collections.deque</code>。</p>
+<h3>2. list 当栈</h3>
+<p>栈是 LIFO，后进先出。<code>list</code> 的尾部就是栈顶。</p>
+<pre><code class="language-python">stack = []
+stack.append(&quot;A&quot;)  # push
+stack.append(&quot;B&quot;)
+top = stack.pop()  # pop
+print(top)
+</code></pre>
+<h3>3. list.pop(0) 的陷阱</h3>
+<p><code>list.pop(0)</code> 逻辑上像出队，但性能是 <code>O(n)</code>，因为后面所有元素都要前移。队列应该用 <code>deque.popleft()</code>。</p>
+<h3>4. collections.deque</h3>
+<p><code>deque</code> 是双端队列，两端插入删除都是 <code>O(1)</code>。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>append(x)</code></td>
+<td>右端入队</td>
+</tr>
+<tr>
+<td><code>appendleft(x)</code></td>
+<td>左端入队</td>
+</tr>
+<tr>
+<td><code>pop()</code></td>
+<td>右端弹出</td>
+</tr>
+<tr>
+<td><code>popleft()</code></td>
+<td>左端弹出</td>
+</tr>
+<tr>
+<td><code>extend(iterable)</code></td>
+<td>右端逐个加入</td>
+</tr>
+<tr>
+<td><code>extendleft(iterable)</code></td>
+<td>左端逐个加入，顺序会反转</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>清空</td>
+</tr>
+<tr>
+<td><code>rotate(n)</code></td>
+<td>循环旋转，正数右移，负数左移</td>
+</tr>
+<tr>
+<td><code>maxlen=n</code></td>
+<td>构造时指定长度，满了自动丢另一端</td>
+</tr>
+</tbody>
+</table>
+<p>队列 FIFO 标准写法：</p>
+<pre><code class="language-python">from collections import deque
+
+orders = deque()
+orders.append(&quot;A&quot;)     # enqueue
+orders.append(&quot;B&quot;)
+first = orders.popleft()  # dequeue
+print(first)
+</code></pre>
+<p>简单队列类：</p>
+<pre><code class="language-python">from collections import deque
+
+class SimpleQueue:
+    def __init__(self):
+        self.items = deque()
+
+    def enqueue(self, x):
+        self.items.append(x)
+
+    def dequeue(self):
+        if not self.items:
+            return None
+        return self.items.popleft()
+
+    def is_empty(self):
+        return len(self.items) == 0
+</code></pre>
+<h3>5. 栈的应用：括号匹配</h3>
+<p>每个右括号都要和最近的未匹配左括号配对，所以用 LIFO 栈。</p>
+<pre><code class="language-python">def is_valid(s):
+    stack = []
+    pairs = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;, &quot;}&quot;: &quot;{&quot;}
+    for ch in s:
+        if ch in &quot;([{&quot;:
+            stack.append(ch)
+        else:
+            if not stack or stack[-1] != pairs[ch]:
+                return False
+            stack.pop()
+    return not stack
+</code></pre>
+<p>三个关键点：右括号来时先判空栈，栈顶必须匹配，结束后栈必须为空。</p>
+<h3>6. Git 和 GitHub</h3>
+<p>Git 管本机版本历史，GitHub 托管远程仓库。</p>
+<p>基本流程：</p>
+<pre><code class="language-text">工作区 --git add--&gt; 暂存区 --git commit--&gt; 本地仓库 --git push--&gt; 远程仓库
+</code></pre>
+<p>常用命令：</p>
+<pre><code class="language-bash">git config --global user.name &quot;你的名字&quot;
+git config --global user.email &quot;你的邮箱&quot;
+git init
+git status
+git add README.md
+git add .
+git commit -m &quot;W8 研讨课代码&quot;
+git log --oneline
+git remote add origin &lt;仓库地址&gt;
+git branch -M main
+git push -u origin main
+</code></pre>
+<p><code>.gitignore</code> 用来排除不该提交的文件。</p>
+<pre><code class="language-text">__pycache__/
+*.pyc
+.vscode/
+.DS_Store
+</code></pre>
+<p>常见错误包括未 <code>add</code> 就 <code>commit</code>、重复添加 <code>origin</code>、<code>push</code> 认证失败、提交了缓存文件等。</p>
+<h3>栈中的未完成任务</h3>
+<p>读到右括号，最近一个没配对的左括号必须先配。读 <code>([)]</code>，遇到 <code>)</code> 时栈顶是 <code>[</code>，马上失败。读完 <code>(()</code> 仍有左括号，也失败。每个字符至多入栈、出栈各一次，时间 O(n)，最坏空间 O(n)。</p>
+<p>链表已知前驱 p 时，插入结点 x 先做 <code>x.next=p.next</code>，再做 <code>p.next=x</code>。反过来会丢失后段并使 x 指向自己。删后继做 <code>p.next=p.next.next</code>。定位第 i 个结点仍需线性时间。列表尾插均摊 O(1)，头插需整体搬移。</p>
+<h3>动手验证 · W8</h3>
+<pre><code class="language-python">print(is_valid(&quot;{[()]}&quot;))  # True
+print(is_valid(&quot;([)]&quot;))    # False
+print(is_valid(&quot;(()&quot;))     # False
+</code></pre>
+<h2>W9 复杂线性数据结构</h2>
+<h3>核心问题</h3>
+<p>容量固定、窗口最值、优先级调度、多路有序段合并。前两周的 <code>list</code>、<code>deque</code>、栈、队列解决的是线性进出顺序；本周进一步处理固定容量绕回、按优先级出队、以及多路归并。</p>
+<h3>知识点</h3>
+<ul>
+<li><code>class</code> 把数据和操作这批数据的函数打包成一种类型；<code>__init__</code> 在创建对象时自动执行；<code>self</code> 表示当前这个对象。</li>
+<li>定长数组队列用 <code>read</code> 和 <code>write</code> 两个下标维护队列，<code>read</code> 是下一个可读位置，<code>write</code> 是下一个可写位置。有效数据在 <code>[read, write)</code> 里。</li>
+<li>线性队列的空是 <code>read == write</code>，满是 <code>write == capacity</code>。读指针前进后，左侧空间不再被 <code>write</code> 复用，会出现“假溢出”。</li>
+<li>循环队列用 <code>% capacity</code> 让 <code>read</code> 和 <code>write</code> 绕回，复用已读空位。用 <code>count</code> 区分空和满，或牺牲一个空位判满。</li>
+<li>滑动窗口最大值用单调双端队列维护“还可能成为最大值”的下标，队头是当前窗口最大。过期从队头删，被新值压过的从队尾删。</li>
+<li><code>heapq</code> 是小根堆，最小先出；<code>heappush</code> 上浮维护堆序，<code>heappop</code> 弹出最小，<code>heapify</code> 原地建堆。</li>
+<li>优先队列用元组 <code>(priority, tie_breaker, payload)</code>，先比第 0 项，再比第 1 项。大根堆常用取负实现。</li>
+<li>多路有序段合并用 <code>heapq.merge(*runs)</code>，调用处的 <code>*</code> 把序列拆成多个位置实参。</li>
+<li>SSH 配置：私钥只留本机，公钥交给 GitHub；<code>git@github.com:用户/仓库.git</code> 可以替代 HTTPS 地址。</li>
+</ul>
+<h3>代码</h3>
+<p>线性队列雏形：</p>
+<pre><code class="language-python">capacity = 5
+buf = [None] * capacity
+read = 0
+write = 0
+
+def enqueue(value):
+    if write &gt;= capacity:
+        return
+    buf[write] = value
+    write += 1
+
+def dequeue():
+    if read == write:
+        return None
+    value = buf[read]
+    read += 1
+    return value
+</code></pre>
+<p>循环队列：</p>
+<pre><code class="language-python">class CircularQueue:
+    def __init__(self, capacity=5):
+        self.items = [None] * capacity
+        self.capacity = capacity
+        self.read = self.write = 0
+        self.count = 0
+
+    def enqueue(self, x):
+        if self.count == self.capacity:
+            return
+        self.items[self.write] = x
+        self.write = (self.write + 1) % self.capacity
+        self.count += 1
+
+    def dequeue(self):
+        if self.count == 0:
+            return None
+        x = self.items[self.read]
+        self.read = (self.read + 1) % self.capacity
+        self.count -= 1
+        return x
+</code></pre>
+<p>约瑟夫环：</p>
+<pre><code class="language-python">def josephus(n, k):
+    ring = list(range(1, n + 1))
+    i, left = 0, n
+    while left &gt; 1:
+        count = 0
+        while count &lt; k:
+            if ring[i] is not None:
+                count += 1
+                if count == k:
+                    ring[i] = None
+                    left -= 1
+            i = (i + 1) % n
+    for x in ring:
+        if x is not None:
+            return x
+</code></pre>
+<p>滑动窗口最大值：</p>
+<pre><code class="language-python">from collections import deque
+
+def max_sliding_window(nums, k):
+    dq = deque()
+    result = []
+    for i, x in enumerate(nums):
+        if dq and dq[0] &lt;= i - k:
+            dq.popleft()
+        while dq and nums[dq[-1]] &lt;= x:
+            dq.pop()
+        dq.append(i)
+        if i &gt;= k - 1:
+            result.append(nums[dq[0]])
+    return result
+</code></pre>
+<p>优先队列：</p>
+<pre><code class="language-python">import heapq
+
+def triage_order(priorities):
+    heap = []
+    for i, p in enumerate(priorities):
+        heapq.heappush(heap, (p, i, i + 1))
+    result = []
+    while heap:
+        _, _, pid = heapq.heappop(heap)
+        result.append(pid)
+    return result
+</code></pre>
+<p>多路归并：</p>
+<pre><code class="language-python">import heapq
+
+runs = [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
+merged = list(heapq.merge(*runs))
+</code></pre>
+<p>SSH 常用命令：</p>
+<pre><code class="language-bash">ssh-keygen -t ed25519 -C &quot;your_email@example.com&quot;
+ssh -T git@github.com
+git remote set-url origin git@github.com:user/repo.git
+git push
+</code></pre>
+<h3>单调队列为什么能删尾</h3>
+<p>窗口 [i−k+1,i] 之外的下标先从队首过期。若新数不小于旧数，它还比旧数更晚过期，旧数永远不可能单独成为最大值。存下标才能判断过期。每个下标只进出一次，总时间 O(n)，空间 O(k)。</p>
+<p><strong>追踪</strong>　[4,4,1,2]，k=2。处理各项后的队列下标依次 [0]、[1]、[1,2]、[3]。相等时保留新值，最后一轮先删过期的 1，再删被支配的 2。</p>
+<p><strong>循环队列</strong>　若 read 指下一次读、write 指下一次写，留一格时长度为 <code>(write-read)%m</code>，满条件 <code>(write+1)%m==read</code>。另存 size 可用满 m 格。约瑟夫环从当前人报 1，删除前移动 k−1 步，删除后由下一人重新报 1。</p>
+<p><strong>SSH</strong>　公钥交给远端，私钥留在本机。用 <code>git remote -v</code> 检查远程地址类型，SSH 地址与 HTTPS 的认证方式不同。</p>
+<h3>动手验证 · W9</h3>
+<pre><code class="language-python">nums = [32, 27, 29, 25, 28]
+print(max_sliding_window(nums, 3))  # [32, 29, 29]
+print(max_sliding_window([4, 4, 1, 2], 2))  # [4, 4, 2]
+</code></pre>
+<h2>W10 向量与矩阵</h2>
+<h3>核心思想</h3>
+<p>把现实对象表示成向量，把批量数据组织成矩阵，用 NumPy 的向量化运算替代 Python 双重循环。矩阵既是数据表，也是线性变换算子。</p>
+<h3>知识点</h3>
+<ul>
+<li><code>ndarray</code> 是同质数值数组，<code>list</code> 可以混类型但速度慢；NumPy 的 <code>+</code>、<code>*</code> 是元素级运算，不是列表拼接。</li>
+<li><code>shape</code> 是每条轴的长度，<code>dtype</code> 是元素类型，<code>ndim</code> 是数组轴数。</li>
+<li>数学里的“4 维向量”是 4 个分量；NumPy 里通常存成 <code>shape=(4,)</code>、<code>ndim=1</code> 的一维数组。</li>
+<li>向量内积 <code>np.dot(u, v)</code>；L2 范数 <code>np.linalg.norm(v)</code>；余弦相似度 <code>np.dot(u, v) / (norm(u) * norm(v))</code>；欧氏距离 <code>np.linalg.norm(u - v)</code>。</li>
+<li>矩阵向量乘法 <code>A @ v</code>；矩阵乘法 <code>A @ B</code>；转置 <code>A.T</code>；单位矩阵 <code>np.eye(n)</code>。</li>
+<li><code>axis=0</code> 沿行走、消行，得到每列统计；<code>axis=1</code> 沿列走、消列，得到每行统计。</li>
+<li>广播从最后维度向前对齐：维度相等、某维为 1、或某维缺失都可广播。</li>
+<li>批量前向常用 <code>H = X @ W.T + b</code>，其中 <code>X</code> 是 <code>(batch, in)</code>，<code>W</code> 是 <code>(out, in)</code>，<code>b</code> 是 <code>(out,)</code>。</li>
+<li><code>pip</code>、<code>venv</code>、<code>matplotlib</code> 是本周实操基础。装包用 <code>python -m pip</code>，不要裸 <code>pip</code>。</li>
+</ul>
+<h3>代码</h3>
+<p>创建数组和查看属性：</p>
+<pre><code class="language-python">import numpy as np
+
+scores = np.array([
+    [85, 90, 78],
+    [92, 88, 84],
+    [78, 85, 90],
+])
+print(scores.shape)
+print(scores.dtype)
+print(scores.ndim)
+</code></pre>
+<p>数学维数与 NumPy 轴数：</p>
+<pre><code class="language-python">row = np.array([5, 1, 2, 4])          # shape=(4,), ndim=1
+col = np.array([[5], [1], [2], [4]])  # shape=(4,1), ndim=2
+</code></pre>
+<p>向量相似度：</p>
+<pre><code class="language-python">alice = np.array([5, 1, 2, 4])
+bob = np.array([4, 2, 1, 5])
+carol = np.array([1, 5, 5, 1])
+dave = np.array([5, 1, 2, 4])
+
+def cosine(u, v):
+    return np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
+
+def euclidean_distance(u, v):
+    return np.linalg.norm(u - v)
+</code></pre>
+<p>矩阵变换：</p>
+<pre><code class="language-python">I = np.eye(2)                       # 恒等变换
+S = np.array([[2, 0], [0, 3]])      # 缩放
+R = np.array([[0, -1], [1, 0]])     # 90 度逆时针旋转
+v = np.array([3, 2])
+
+print(I @ v)
+print(S @ v)
+print(R @ v)
+
+points = np.array([
+    [0, 0],
+    [2, 0],
+    [2, 1],
+    [0, 1],
+])
+transformed = (S @ R) @ points.T
+print(transformed.T)
+</code></pre>
+<p>矩阵乘法与批量前向：</p>
+<pre><code class="language-python">X = np.ones((2, 3))
+W = np.ones((4, 3))
+b = np.ones(4)
+H = X @ W.T + b
+</code></pre>
+<p>聚合与 Z-score 标准化：</p>
+<pre><code class="language-python">scores.mean(axis=0)
+scores.sum(axis=1)
+scores.argmax(axis=1)
+(scores &gt;= 60).all(axis=1)
+
+data = np.array([
+    [170, 65, 5000],
+    [160, 55, 8000],
+    [180, 80, 3000],
+])
+mean = data.mean(axis=0)
+std = data.std(axis=0)
+normalized = (data - mean) / std
+</code></pre>
+<p>matplotlib 出图：</p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+plt.plot([5, 1, 2, 4], marker=&quot;o&quot;)
+plt.show()
+</code></pre>
+<h3>先写形状再做运算</h3>
+<p>X 每行一个样本，形状 (n,d)。逐列标准化用 <code>mu=X.mean(axis=0)</code>、<code>sd=X.std(axis=0)</code>、<code>Z=(X-mu)/np.where(sd==0,1,sd)</code>。常量列变为零。逐行归一化保留 (n,1)，若误用 (n,) 而 n 恰好等于 d，程序能运行却会按列除。</p>
+<p><strong>方向与距离</strong>　[1,2] 与 [2,4] 余弦为 1，欧氏距离为 √5。零向量的余弦未定义，下例约定置零。最近点可省略开方，<code>argmin</code> 并列返回首个位置。推荐时要排除自身。</p>
+<p><strong>变换</strong>　列向量逆时针旋转 θ 用矩阵 [[cosθ,−sinθ],[sinθ,cosθ]]。先缩放 S 再旋转 R，列向量写 <code>R@S@v</code>，一批行向量写 <code>X@(R@S).T</code>。二维点 (1,0) 逆时针转 90° 得 (0,1)。画图时用等比例坐标轴检查旋转是否保长。</p>
+<p>环境排查先看 <code>import sys; print(sys.executable)</code>，确认编辑器与安装包使用同一个解释器。<code>python -m venv .venv</code> 创建隔离环境，选中后用 <code>python -m pip install numpy matplotlib</code>。</p>
+<h3>广播手推：先把轴对齐，再看每个数除以谁</h3>
+<p>把缺少的轴在左边补成 1，从最右侧向左比较。相等就保留，遇到 1 就取另一边，两边不同且均非 1 时停止并报错。广播通常无需把较小数组真的复制多份，但运算结果仍会占用空间。</p>
+<pre><code class="language-text">a       5  1  3
+b          4  3
+补齐 b  1  4  3
+结果    5  4  3
+</code></pre>
+<p>这里 a 的中间轴展开，b 的第一轴展开。两个输入都没有结果那么大。再固定 A 为两行三列，直接看一个元素 A[i, j] 加上了谁。</p>
+<table>
+<thead>
+<tr>
+<th>b.shape</th>
+<th>右对齐后的形状</th>
+<th>A + b 的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(3,)</td>
+<td>(1, 3)</td>
+<td>加 b[j]，每行重复同一组三个数</td>
+</tr>
+<tr>
+<td>(2, 1)</td>
+<td>(2, 1)</td>
+<td>加 b[i, 0]，同一行加相同的数</td>
+</tr>
+<tr>
+<td>(2,)</td>
+<td>(1, 2)</td>
+<td>最右侧的 3 和 2 冲突。若两个数分别对应两名用户，用 b.reshape(2, 1)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>把方向算错但程序仍然能跑的情况</strong>　下面两行的模长分别为 5 和 10。若把 norms 压成一维，NumPy 就会把两个数对齐到列。第一行第二项会算成 4/10，正确值是 4/5。</p>
+<pre><code class="language-python">import numpy as np
+
+ratings = np.array([[3, 4], [6, 8]], dtype=float)
+norms = np.linalg.norm(ratings, axis=1)
+print(ratings / norms)           # [[0.6, 0.4], [1.2, 0.8]]
+print(ratings / norms[:, None])  # [[0.6, 0.8], [0.6, 0.8]]
+</code></pre>
+<p><code>axis=1</code> 决定把每行的 k 项合成一个长度，<code>keepdims=True</code> 决定让这个长度仍占一列。验算时再求一次行范数，每个非零行都应得到约 1。</p>
+<h3>从评分矩阵到最相似的用户</h3>
+<p>沿用个人笔记中的 best_match。每行代表一个用户，评分 1～5，至少有两名用户，编号从 1 开始，最优解唯一。正评分保证没有零行。</p>
+<pre><code class="language-text">ratings       (m, k)    第 i 行是用户 i + 1 的 k 个评分
+norms         (m, 1)    每名用户一个长度
+normalized    (m, k)    每一行除以自己的长度
+normalized.T  (k, m)    把每个用户放到一列
+sims          (m, m)    第 i 行第 j 列是两个单位向量的内积
+</code></pre>
+<pre><code class="language-python">import numpy as np
+
+def best_match(ratings, user_id):
+    ratings = ratings.astype(float)
+    norms = np.linalg.norm(ratings, axis=1, keepdims=True)
+    normalized = ratings / norms
+    sims = normalized @ normalized.T
+
+    i = user_id - 1
+    sims[i, i] = -np.inf
+    best_idx = int(np.argmax(sims[i]))
+    return best_idx + 1, float(sims[i, best_idx])
+
+ratings = np.array([[1, 2], [2, 4], [2, 1]])
+best_id, sim = best_match(ratings, 1)
+print(f&quot;{best_id} {sim:.3f}&quot;)  # 2 1.000
+</code></pre>
+<p>第 1 行与第 2 行方向相同，余弦为 1；与第 3 行的余弦为 (1×2+2×1)/5=0.8。第一行相似度原为 [1, 1, 0.8]。要排除的是自己所在的<strong>位置</strong>，如果把所有等于 1 的值都去掉，用户 2 也会被删掉。</p>
+<p>只查一个人时，用 <code>scores = normalized @ normalized[i]</code> 直接得到 (m,) 的向量，再做 <code>scores[i] = -np.inf</code> 和 <code>np.argmax(scores)</code>。计算全部用户对需要 O(m²k) 时间，单人查询只需 O(mk)，也省掉了 m×m 的结果矩阵。</p>
+<h3>动手验证 · W10</h3>
+<pre><code class="language-python"># 补充示例
+import numpy as np
+
+def similarity_matrix(X):
+    X = np.asarray(X, dtype=float)
+    norms = np.linalg.norm(X, axis=1, keepdims=True)
+    X_norm = X / np.where(norms == 0, 1, norms)
+    return X_norm @ X_norm.T
+
+def closest(points, q):
+    points = np.asarray(points, dtype=float)
+    distances = np.linalg.norm(points - q, axis=1)
+    return int(np.argmin(distances))
+
+print(closest([[1, 2], [2, 3]], [2, 4]))  # 1
+print(similarity_matrix([[3, 4], [0, 0]]))
+</code></pre>
+<h2>W11 树及其遍历</h2>
+<h3>核心思想</h3>
+<p>树表达一对多的层次关系。二叉树每个结点最多两个子结点。前序、中序、后序是 DFS，层序是 BFS。BST 是有序动态查找结构。</p>
+<h3>知识点</h3>
+<ul>
+<li>树的术语：根、叶子、父结点、子结点、深度、高度、子树、兄弟。</li>
+<li>深度从根往下数；高度从当前结点到最远叶子。</li>
+<li>前序是根 → 左 → 右；中序是左 → 根 → 右；后序是左 → 右 → 根。</li>
+<li>一般树用 <code>children: list</code>；二叉树 / BST 用 <code>left</code>、<code>right</code> 引用。空子结点在二叉树里就是 <code>None</code>。</li>
+<li>表达式树也有三种遍历含义：前序是前缀，中序是中缀，后序是后缀。</li>
+<li>显式栈可把递归遍历改成迭代；层序遍历用队列 FIFO。</li>
+<li>BST 中序遍历有序。查找、插入、删除平均 <code>O(log n)</code>，有序插入退化后最坏 <code>O(n)</code>。</li>
+<li>BST 删除三种情况：叶子直接删；单子用子结点替代；双子用右子树最小值替换，再删后继。</li>
+<li>数据不变用排序数组 + 二分；数据常变用 BST；要防退化用平衡 BST。</li>
+</ul>
+<h3>表达式树：把遍历次序还原成运算</h3>
+<p>根为乘号，左子树为 3 + 4，右孩子为 2。前序得到 <code>* + 3 4 2</code>，后序得到 <code>3 4 + 2 *</code>。中序直接拼成 <code>3 + 4 * 2</code> 会算成 11。为每棵运算子树补括号，得到 <code>(3 + 4) * 2</code>，才能保留原树的值 14。</p>
+<h3>两种结点造型</h3>
+<p>一般树：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.children = []
+</code></pre>
+<p>二叉树 / BST：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+</code></pre>
+<p>一般树的叶子判断是 <code>not node.children</code>；二叉树的空结点判断是 <code>not node</code>，叶子判断通常是 <code>node.left is None and node.right is None</code>。两者不要混用。</p>
+<h3>BST 退化</h3>
+<p>依次插入有序序列 <code>1, 2, 3, 4, 5</code> 会形成右链，查找 5 需要接近 <code>O(n)</code> 步。有序插入是裸 BST 的典型雷区；要防退化用平衡 BST，例如 AVL 或红黑树。</p>
+<h3>代码</h3>
+<p>普通树和高度：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.children = []
+
+def height(node):
+    if not node.children:
+        return 0
+    return 1 + max(height(child) for child in node.children)
+</code></pre>
+<p>二叉树结点：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+</code></pre>
+<p>三种递归遍历：</p>
+<pre><code class="language-python">def preorder(node):
+    if not node:
+        return
+    print(node.val, end=&quot; &quot;)
+    preorder(node.left)
+    preorder(node.right)
+
+def inorder(node):
+    if not node:
+        return
+    inorder(node.left)
+    print(node.val, end=&quot; &quot;)
+    inorder(node.right)
+
+def postorder(node):
+    if not node:
+        return
+    postorder(node.left)
+    postorder(node.right)
+    print(node.val, end=&quot; &quot;)
+</code></pre>
+<p>显式栈版遍历：</p>
+<pre><code class="language-python">def preorder_stack(root):
+    if not root:
+        return
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        print(node.val, end=&quot; &quot;)
+        if node.right:
+            stack.append(node.right)
+        if node.left:
+            stack.append(node.left)
+
+def inorder_stack(root):
+    stack, node = [], root
+    while stack or node:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        print(node.val, end=&quot; &quot;)
+        node = node.right
+
+def postorder_stack(root):
+    if not root:
+        return
+    s1, s2 = [root], []
+    while s1:
+        node = s1.pop()
+        s2.append(node)
+        if node.left:
+            s1.append(node.left)
+        if node.right:
+            s1.append(node.right)
+    while s2:
+        print(s2.pop().val, end=&quot; &quot;)
+</code></pre>
+<p>层序遍历：</p>
+<pre><code class="language-python">from collections import deque
+
+def level_order(root):
+    if not root:
+        return
+    q = deque([root])
+    while q:
+        node = q.popleft()
+        print(node.val, end=&quot; &quot;)
+        if node.left:
+            q.append(node.left)
+        if node.right:
+            q.append(node.right)
+</code></pre>
+<p>结点数和叶子数：</p>
+<pre><code class="language-python">def count_nodes(node):
+    if not node:
+        return 0
+    return 1 + count_nodes(node.left) + count_nodes(node.right)
+
+def count_leaves(node):
+    if not node:
+        return 0
+    if not node.left and not node.right:
+        return 1
+    return count_leaves(node.left) + count_leaves(node.right)
+</code></pre>
+<p>BST 查找、插入、删除：</p>
+<pre><code class="language-python">def search(root, val):
+    if not root:
+        return False
+    if root.val == val:
+        return True
+    if val &lt; root.val:
+        return search(root.left, val)
+    return search(root.right, val)
+
+def insert(root, val):
+    if not root:
+        return TreeNode(val)
+    if val &lt; root.val:
+        root.left = insert(root.left, val)
+    else:
+        root.right = insert(root.right, val)
+    return root
+
+def delete(root, val):
+    if not root:
+        return None
+    if val &lt; root.val:
+        root.left = delete(root.left, val)
+    elif val &gt; root.val:
+        root.right = delete(root.right, val)
+    else:
+        if not root.left:
+            return root.right
+        if not root.right:
+            return root.left
+        succ = root.right
+        while succ.left:
+            succ = succ.left
+        root.val = succ.val
+        root.right = delete(root.right, succ.val)
+    return root
+</code></pre>
+<h3>从遍历结果重建树</h3>
+<p>互异结点的前序首项或后序末项给出根。回到中序找根，左右长度决定怎样切分另一序列。前序 ABDCE，中序 DBAEC，根 A，左子树 B 带左孩子 D，右子树 C 带左孩子 E。因此后序 DBECA，层序 ABCDE。只有前序和后序时，单孩子在哪边不能唯一确定。</p>
+<p>树有 n 个结点就有 n−1 条边。按边计高，空树 −1、叶子 0，高 h 的二叉树最多 2^(h+1)−1 个结点。遍历时间 O(n)，递归栈 O(h+1)，层序队列取决于最大层宽。表达式树中序输出应给子表达式补括号。</p>
+<p>BST 操作沿一条路径走，耗时 O(h+1)。删双子结点时用右子树最小值替代，再递归删除后继，注意接回返回的新子树根。下例使用二叉树版本的 TreeNode 和递归版 inorder。下一周可用 root = rotate_right(root) 练习右旋。</p>
+<h3>动手验证 · W11</h3>
+<pre><code class="language-python">root = TreeNode(4)
+root.left = TreeNode(2)
+root.left.left = TreeNode(1)
+root.left.right = TreeNode(3)
+inorder(root)  # 1 2 3 4
+</code></pre>
+<h3>普通二叉树与 BST：同一串数，两种建法</h3>
+<p><strong>先看输入的含义。</strong> 层序记录已经指定结点的位置，按队列依次给非空父结点分配左右孩子。插入序列只给出到达顺序，位置靠大小比较决定。例如 [10, 20, 5] 若是层序，左孩子为 20；按 BST 插入，左孩子为 5。若把待验证的树先做 BST 插入，原来的结构就丢了。</p>
+<p>下面沿用个人笔记的 tree_building、is_valid 和 search_path，结点字段统一为课件的 <code>val</code>。层序输入中 -1 代表空位，只有实际存在的结点入队。末尾省略的孩子按空位处理。</p>
+<pre><code class="language-python">from collections import deque
+
+class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+
+def tree_building(values):
+    if not values or values[0] == -1:
+        return None
+    root = TreeNode(values[0])
+    q = deque([root])
+    i = 1
+    while q and i &lt; len(values):
+        node = q.popleft()
+        if values[i] != -1:
+            node.left = TreeNode(values[i])
+            q.append(node.left)
+        i += 1
+        if i &lt; len(values) and values[i] != -1:
+            node.right = TreeNode(values[i])
+            q.append(node.right)
+        i += 1
+    return root
+</code></pre>
+<p><code>deque([root])</code> 调用构造函数，队列一开始装有根。每处理一个孩子位置都要推进 i，即使读到了 -1。读右孩子前再检查一次长度，因为输入可能恰好停在左孩子处。比如 [10, -1, 20, 15] 中，15 是 20 的左孩子，空位不消耗后续两个位置。</p>
+<h3>递归边界：空树和叶子分别返回什么</h3>
+<table>
+<thead>
+<tr>
+<th>统计量</th>
+<th>空树</th>
+<th>叶子</th>
+<th>内部结点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按边计的高度</td>
+<td>−1</td>
+<td>0</td>
+<td>1 + 左右高度的较大值</td>
+</tr>
+<tr>
+<td>结点总数</td>
+<td>0</td>
+<td>1</td>
+<td>1 + 左右结点数之和</td>
+</tr>
+<tr>
+<td>叶子数</td>
+<td>0</td>
+<td>1</td>
+<td>左右叶子数之和</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+root = tree_building([10, 5, -1, 2])
+assert height(root) == 2
+assert height(root.right) == -1
+</code></pre>
+<p>只写叶子判断会漏掉单孩子结点的空分支。上例中，10 的右边传入 None，必须先判空才能访问属性。另一个隐蔽错误是 max 里两次写 right。满二叉树可能看不出差异，只有左链的例子会立刻暴露它。</p>
+<h3>判断 BST：把所有祖先的限制压成一个区间</h3>
+<pre><code class="language-text">      10
+     /  \
+    5    20
+        /
+       8
+</code></pre>
+<p>8 小于 20，单看这对父子关系没有问题。但它在 10 的右子树里，必须大于 10。走到 20 时区间为 (10, +∞)，再向左走到 8 时变成 (10, 20)。<strong>递归既要传下界和上界，也要在每次进入结点时检查它们。</strong></p>
+<pre><code class="language-python">def is_valid(node, low=float('-inf'), high=float('inf')):
+    if node is None:
+        return True
+    if not low &lt; node.val &lt; high:
+        return False
+    return (is_valid(node.left, low, node.val)
+            and is_valid(node.right, node.val, high))
+
+assert not is_valid(tree_building([10, 5, 20, -1, -1, 8]))
+assert is_valid(tree_building([10, 5, 20, -1, -1, 15]))
+</code></pre>
+<p>向左只收紧上界，向右只收紧下界，另一个边界沿用祖先传下来的值。严格不等号对应不允许重复键的约定。每个结点最多访问一次，时间 O(n)，递归栈空间 O(h+1)。</p>
+<h3>插入、删除与查找路径：谁保存根</h3>
+<p>TreeNode 只管理一个值和两个孩子。BST 管理整棵树的入口 self.root。递归函数返回更新后的子树根，调用者负责接回；类方法也能递归，只要把返回的新根写回相应位置。下面保留个人笔记中的循环写法，重复值按严格 BST 约定忽略。</p>
+<pre><code class="language-python">class BST:
+    def __init__(self):
+        self.root = None
+
+    def insert(self, val):
+        if self.root is None:
+            self.root = TreeNode(val)
+            return
+        node = self.root
+        while True:
+            if val == node.val:
+                return
+            if val &lt; node.val:
+                if node.left is None:
+                    node.left = TreeNode(val)
+                    return
+                node = node.left
+            else:
+                if node.right is None:
+                    node.right = TreeNode(val)
+                    return
+                node = node.right
+
+    def search_path(self, target):
+        path = []
+        node = self.root
+        while node:
+            path.append(node.val)
+            if target == node.val:
+                return path
+            if target &lt; node.val:
+                node = node.left
+            else:
+                node = node.right
+        return path + [-1]
+
+tree = BST()
+for val in [50, 30, 70, 20, 40, 60, 80]:
+    tree.insert(val)
+assert tree.search_path(60) == [50, 70, 60]
+assert tree.search_path(65) == [50, 70, 60, -1]
+</code></pre>
+<p>先记录再比较，所以命中时目标值也在路径里。查找 65 时从 60 向右走到空位，才在末尾补 -1。BST 每层能排除另一棵子树，排除的结点数未必是一半，代价取决于树高。</p>
+<p><strong>返回值要不要接住，取决于函数约定。</strong> 前面的独立函数写 <code>root = insert(root, val)</code>，递归内部写 <code>root.left = insert(root.left, val)</code>。空位原来指向 None，新结点需要这次赋值才能连上。这里直接写 <code>tree.insert(val)</code>，若写 <code>tree.root = tree.insert(val)</code>，反而会用返回的 None 覆盖根。</p>
+<p>同一棵树删除 50 时，后继是 60。把根的值改为 60 后，还要用 <code>root.right = delete(root.right, 60)</code> 删除原位置的 60。若后继有右孩子，递归返回的子树根会把它接回。</p>
+<h2>W12 树的应用</h2>
+<h3>核心思想</h3>
+<p>BST 有序插入会退化，所以用平衡 BST 或红黑树防退化。哈夫曼树用于前缀压缩。堆是优先队列的底层结构，用数组表示完全二叉树。BST 还可以封装成可迭代集合。</p>
+<h3>知识点</h3>
+<ul>
+<li>平衡二叉树的核心是左右子树高度差很小。</li>
+<li>右旋用于左子树过重；左旋用于右子树过重。旋转保持中序不变。</li>
+<li>AVL 更严格，查找更快，调整更频繁；红黑树更宽松，插入删除更友好。</li>
+<li>小根堆用数组层序存储完全二叉树，只保证父子关系，不保证兄弟关系，也不保证全局有序。</li>
+<li>0-based 数组堆的下标公式：<code>parent=(i-1)//2</code>，<code>left=2*i+1</code>，<code>right=2*i+2</code>。</li>
+<li><code>heapify</code> 从最后一个非叶子结点 <code>n//2-1</code> 自底向上 <code>sift_down</code>，不是从根扫到尾。</li>
+<li>哈夫曼树每次合并权重最小的两棵，左 0 右 1，只给叶子编码，目标是 WPL 最小。</li>
+<li><code>yield</code> 让函数变成生成器，<code>yield from</code> 转交子生成器输出。</li>
+<li><code>BSTSet</code> 用 <code>__contains__</code> 支持 <code>in</code>，用 <code>__iter__</code> 支持 <code>for</code>，用 <code>__len__</code> 支持 <code>len()</code>。</li>
+</ul>
+<h3>代码</h3>
+<p>小根堆下沉：</p>
+<pre><code class="language-python">def sift_down(heap, i, n):
+    smallest = i
+    left = 2 * i + 1
+    right = 2 * i + 2
+    if left &lt; n and heap[left] &lt; heap[smallest]:
+        smallest = left
+    if right &lt; n and heap[right] &lt; heap[smallest]:
+        smallest = right
+    if smallest != i:
+        heap[i], heap[smallest] = heap[smallest], heap[i]
+        sift_down(heap, smallest, n)
+
+def heapify(arr):
+    n = len(arr)
+    for i in range(n // 2 - 1, -1, -1):
+        sift_down(arr, i, n)
+</code></pre>
+<p><code>heapq</code> 基础：</p>
+<pre><code class="language-python">import heapq
+
+pq = []
+heapq.heappush(pq, 3)
+heapq.heappush(pq, 1)
+heapq.heappush(pq, 2)
+print(heapq.heappop(pq))
+
+data = [3, 1, 2]
+heapq.heapify(data)
+</code></pre>
+<p>哈夫曼树：</p>
+<pre><code class="language-python">import heapq
+
+def wpl(freqs):
+    h = list(freqs.values())
+    heapq.heapify(h)
+    total = 0
+    while len(h) &gt; 1:
+        w = heapq.heappop(h) + heapq.heappop(h)
+        total += w
+        heapq.heappush(h, w)
+    return total
+</code></pre>
+<p>BST 集合和生成器：</p>
+<pre><code class="language-python">class TreeNode:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+
+def insert(root, val):
+    if not root:
+        return TreeNode(val)
+    if val &lt; root.val:
+        root.left = insert(root.left, val)
+    else:
+        root.right = insert(root.right, val)
+    return root
+
+def search(root, val):
+    if not root:
+        return False
+    if root.val == val:
+        return True
+    if val &lt; root.val:
+        return search(root.left, val)
+    return search(root.right, val)
+
+def count_nodes(node):
+    if not node:
+        return 0
+    return 1 + count_nodes(node.left) + count_nodes(node.right)
+
+def inorder_gen(node):
+    if not node:
+        return
+    yield from inorder_gen(node.left)
+    yield node.val
+    yield from inorder_gen(node.right)
+
+class BSTSet:
+    def __init__(self):
+        self.root = None
+
+    def add(self, val):
+        self.root = insert(self.root, val)
+
+    def __contains__(self, val):
+        return search(self.root, val)
+
+    def __iter__(self):
+        yield from inorder_gen(self.root)
+
+    def __len__(self):
+        return count_nodes(self.root)
+</code></pre>
+<p>生成器小例子：</p>
+<pre><code class="language-python">def count_up(n):
+    i = 0
+    while i &lt; n:
+        yield i
+        i += 1
+</code></pre>
+<h3>旋转、下沉与编码</h3>
+<p>AVL 要求每个结点左右高度差绝对值至多 1。按失衡路径，LL 右旋，RR 左旋，LR 先左旋左孩子再右旋根，RL 对称。右旋时旧根的左孩子上升，它原来的右子树接到旧根左边。红黑树以根黑、空叶黑、红结点不相邻、到后代空叶的黑高相同来约束高度。二者都保证对数级查找，实际速度取决于操作分布。</p>
+<p><strong>自底向上建小根堆</strong>　[7,4,6,1,3,2] 从 i=2 开始，得到 [7,4,2,1,3,6] → [7,1,2,4,3,6] → [1,3,2,4,7,6]。每次下沉选更小的孩子，交换后继续。高度至少 k 的结点至多约 n/2ᵏ 个，总工作量受 n/2+n/4+… 控制，所以建堆 O(n)。逐个插入最坏 O(n log n)，取堆顶 O(1)，弹出 O(log n)。</p>
+<p><strong>哈夫曼</strong>　前缀码中任何码字都不能是另一个的前缀。权重 2、3、7，先合并得 5，再合并得 12，WPL=5+12=17。每次合并让两棵子树所有叶子深度各加一，故合并代价之和等于 Σ(频数×深度)。下面按课件用字符列表打破同权，假设频数字典非空且字符可比较。build_huffman 只返回总权重和字符列表，补充函数 huffman_codes 在合并时给码字加前缀。单符号树按深度 0 计，实际存储时可另约定码字 0。仅求 WPL 用权重堆即可 O(n log n)，这里额外生成码字。</p>
+<h3>动手验证 · W12</h3>
+<pre><code class="language-python"># 补充示例
+import heapq
+
+def rotate_right(root):
+    new_root = root.left
+    root.left = new_root.right
+    new_root.right = root
+    return new_root
+
+def build_huffman(freqs):
+    heap = [[w, [sym]] for sym, w in freqs.items()]
+    heapq.heapify(heap)
+    while len(heap) &gt; 1:
+        a = heapq.heappop(heap)
+        b = heapq.heappop(heap)
+        merged = [a[0] + b[0], a[1] + b[1]]
+        heapq.heappush(heap, merged)
+    return heap[0]
+
+# 补充：合并时同步记录编码
+def huffman_codes(freqs):
+    heap = [[w, [sym]] for sym, w in freqs.items()]
+    heapq.heapify(heap)
+    codes = {sym: &quot;&quot; for sym in freqs}
+    while len(heap) &gt; 1:
+        a = heapq.heappop(heap)
+        b = heapq.heappop(heap)
+        for sym in a[1]:
+            codes[sym] = &quot;0&quot; + codes[sym]
+        for sym in b[1]:
+            codes[sym] = &quot;1&quot; + codes[sym]
+        merged = [a[0] + b[0], a[1] + b[1]]
+        heapq.heappush(heap, merged)
+    return codes
+
+freqs = {&quot;a&quot;: 2, &quot;b&quot;: 3, &quot;c&quot;: 7}
+print(build_huffman(freqs))  # [12, ['a', 'b', 'c']]
+print(huffman_codes(freqs))  # {'a': '00', 'b': '01', 'c': '1'}
+</code></pre>
+<h2>W13 搜索与回溯</h2>
+<h3>1. 先写状态、转移和终止条件</h3>
+<p>迷宫可把每个可走格当顶点，上下左右相邻就连边。状态是坐标，转移必须先检查边界再读格子，Python 的负下标会悄悄访问另一端。若题目带钥匙，状态还应记录是否拿到钥匙，同一坐标可能需要重新访问。</p>
+<p><strong>DFS</strong> 用递归栈或显式栈一路深入。只问可达性时，进入格子立即加入全局访问集合 visited，所有方向失败才返回 False。要记录一条路，可在进入时 append，成功时直接返回，失败时 pop。首条路受方向顺序影响。嵌套函数可以读取外围的 grid、修改外围的集合；若要给外围整数变量重新赋值，需声明 <code>nonlocal</code>。</p>
+<p><strong>Flood fill</strong> 从一个点出发染完整个连通区域。逐格扫描，每发现一个没访问的可走格，加一并染完该块。把四邻域换成八邻域可能合并斜相接的块。m×n 网格时间和最坏空间都是 O(mn)，长通道可能超过递归深度，可换显式栈。</p>
+<p><strong>BFS</strong> 队列先处理距离 d 的点，再处理 d+1 的点。若首次发现 v 时还有一条更短的路，那条路上的前驱理应更早出队，矛盾。因此等权图首次入队就能确定最少步数，用 visited 在入队时去重。课件的 bfs_shortest 返回步数，无路返回 −1。dfs_maze 这里采用路径版，返回含两端的路径或 None。若要还原最短路，在 BFS 开始时设 <code>parent = {start: None}</code>，每次发现新格子时设 <code>parent[(nr, nc)] = (r, c)</code>，到达终点时改为返回 <code>restore_path(parent, end)</code>，无路时返回 None。</p>
+<pre><code class="language-text">行号   迷宫     从左上出发的距离
+ 0     ..#.     0 1 # ∞
+ 1     #.#.     # 2 # ∞
+ 2     ...#     4 3 4 #
+</code></pre>
+<p>从 (2,2) 追前驱得到 (2,1)、(1,1)、(0,1)、(0,0)，倒序就是最短路线。右边两格另成一块。</p>
+<h3>2. 回溯的关键是返回时恢复现场</h3>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>访问标记的含义</th>
+<th>退出时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数区域</td>
+<td>已经归入某个区域</td>
+<td>保留</td>
+</tr>
+<tr>
+<td>全排列</td>
+<td>当前路径已使用的位置</td>
+<td>撤销</td>
+</tr>
+<tr>
+<td>网格拼词</td>
+<td>当前单词已用的格子</td>
+<td>换路前撤销</td>
+</tr>
+<tr>
+<td>数独求一解</td>
+<td>当前试填数字</td>
+<td>失败清空，成功保留</td>
+</tr>
+</tbody>
+</table>
+<p>课件的 permute 假设输入值互异，用 x in path 判断是否已选。若有重复值，需改用下标标记已选位置。叶子保存 <code>path[:]</code>，直接存 path 会让所有答案指向同一列表，最后一起变空。n 个互异元素输出 n! 份长度 n 的答案，光复制就需 Θ(n·n!)。重复值要去重时，每次进入 dfs 新建一个局部集合，用于跳过本层已经选择过的值。</p>
+<p><strong>十个空格</strong>　两个三位数相加得四位数，0 到 9 各用一次。和小于 2000，千位只能为 1。先固定它，两个百位不能为 0。可以只枚举两个加数，再由相加算出剩余位。BFS 存所有同深度候选，DFS 只保留当前分支。以下写法利用加数大小去重。</p>
+<pre><code class="language-python"># 补充示例
+count = 0
+for a in range(100, 1000):
+    for b in range(a + 1, 1000):
+        if a + b &gt;= 1000 and len(set(f&quot;{a}{b}{a + b}&quot;)) == 10:
+            count += 1
+print(count)  # 48
+</code></pre>
+<p><strong>N 皇后</strong>　一行放一个自然排除了同行冲突。同列看 c，两条对角线看 r−c 与 r+c，部分摆法已经冲突时无需尝试后续行。4 皇后按列从小到大试，首行选 0 时第二行只能试 2 或 3，两支都走不完。首行换成 1，依次选 3、0、2，得到第一个解。课件用 queens 保存每行所选列号，用 result 收集 queens[:] 快照。</p>
+<p><strong>数独</strong>　每次找第一个空格，排除同行、同列、同宫的数字。宫左上角是 (i//3×3,j//3×3)。当前格所有候选失败才返回 False，扫描结束无空格返回 True。可优先选候选最少的格子减少分支。</p>
+<h3>3. 研讨课脚本</h3>
+<p>Bash 用 <code>name=value</code> 赋值、<code>"$1"</code> 取首个参数、<code>"$@"</code> 转发全部参数、<code>$?</code> 读退出码。Windows bat 用 <code>set "name=value"</code>、<code>%name%</code>、<code>%1</code>、<code>%*</code>、<code>%ERRORLEVEL%</code>。路径含空格要加引号。以下两段分别用于两种环境，缺参数时以非零状态退出。</p>
+<pre><code class="language-bash">#!/usr/bin/env bash
+if [ &quot;$#&quot; -eq 0 ]; then exit 1; fi
+python3 &quot;$@&quot;
+</code></pre>
+<pre><code class="language-bat">@echo off
+if &quot;%~1&quot;==&quot;&quot; exit /b 1
+python %*
+</code></pre>
+<h3>动手验证 · W13</h3>
+<pre><code class="language-python">from collections import deque
+
+def dfs_maze(maze, start, end):
+    visited = set()
+    path = []
+    def dfs(r, c):
+        visited.add((r, c))
+        path.append((r, c))
+        if (r, c) == end:
+            return True
+        for dr, dc in [(0,1),(1,0),(0,-1),(-1,0)]:
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; len(maze) and 0 &lt;= nc &lt; len(maze[0]) \
+                and maze[nr][nc] != '#' and (nr, nc) not in visited:
+                if dfs(nr, nc):
+                    return True
+        path.pop()
+        return False
+    return path if dfs(start[0], start[1]) else None
+
+def flood_fill(grid, r, c, visited):
+    visited.add((r, c))
+    for dr, dc in [(0,1),(1,0),(0,-1),(-1,0)]:
+        nr, nc = r + dr, c + dc
+        if 0 &lt;= nr &lt; len(grid) and 0 &lt;= nc &lt; len(grid[0]) \
+            and grid[nr][nc] == 1 and (nr, nc) not in visited:
+            flood_fill(grid, nr, nc, visited)
+
+def count_regions(grid):
+    visited = set()
+    count = 0
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            if grid[r][c] == 1 and (r, c) not in visited:
+                flood_fill(grid, r, c, visited)
+                count += 1
+    return count
+
+def bfs_shortest(maze, start, end):
+    visited = {start}
+    queue = deque([(start[0], start[1], 0)])
+    while queue:
+        r, c, d = queue.popleft()
+        if (r, c) == end:
+            return d
+        for dr, dc in [(0,1),(1,0),(0,-1),(-1,0)]:
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; len(maze) and 0 &lt;= nc &lt; len(maze[0]) \
+                and maze[nr][nc] != '#' and (nr, nc) not in visited:
+                visited.add((nr, nc))
+                queue.append((nr, nc, d + 1))
+    return -1
+
+def permute(nums):
+    result = []
+    def dfs(path):
+        if len(path) == len(nums):
+            result.append(path[:])
+            return
+        for x in nums:
+            if x in path:
+                continue
+            path.append(x)
+            dfs(path)
+            path.pop()
+    dfs([])
+    return result
+
+def solve_n_queens(n):
+    result = []
+    queens = []
+
+    def valid(r, c):
+        for pr, pc in enumerate(queens):
+            if pc == c or pr - pc == r - c or pr + pc == r + c:
+                return False
+        return True
+
+    def dfs(r):
+        if r == n:
+            result.append(queens[:])
+            return
+        for c in range(n):
+            if valid(r, c):
+                queens.append(c)
+                dfs(r + 1)
+                queens.pop()
+    dfs(0)
+    return result
+
+# 补充：按前驱表还原路径
+def restore_path(parent, end):
+    if end not in parent:
+        return None
+    path = []
+    while end is not None:
+        path.append(end)
+        end = parent[end]
+    path.reverse()
+    return path
+
+# 研讨课补充：合法初盘，0 表示空格
+def solve_sudoku(board):
+    for r in range(9):
+        for c in range(9):
+            if board[r][c] != 0:
+                continue
+            used = set(board[r])
+            for i in range(9):
+                used.add(board[i][c])
+            for i in range(3):
+                for j in range(3):
+                    used.add(board[r // 3 * 3 + i][c // 3 * 3 + j])
+            for x in range(1, 10):
+                if x in used:
+                    continue
+                board[r][c] = x
+                if solve_sudoku(board):
+                    return True
+                board[r][c] = 0
+            return False
+    return True
+
+maze = [&quot;..#.&quot;, &quot;#.#.&quot;, &quot;...#&quot;]
+print(dfs_maze(maze, (0, 0), (2, 2)))
+print(bfs_shortest(maze, (0, 0), (2, 2)))  # 4
+print(bfs_shortest(maze, (0, 0), (0, 3)))  # -1
+grid = [[1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 1], [0, 1, 1, 0]]
+print(count_regions(grid))  # 2
+print(permute([1, 2, 3]))
+print(solve_n_queens(4))  # [[1, 3, 0, 2], [2, 0, 3, 1]]
+</code></pre>
+<h2>W14 图算法</h2>
+<h3>1. 从关系到表示</h3>
+<p>G=(V,E)，顶点代表对象，边表示关系。先修课 A→B 表示先修 A，B 入度加一。依赖无环时构成 DAG。好友关系通常双向存储。孤立点也要建空邻接表。无向图度数和为 2|E|，有向图入度之和与出度之和各为 |E|。</p>
+<p>一条路径的长度按题意可指边数或权重和。连通分量是极大的连通子图，内部任意两点能互达，无需直接相邻。无向图连通无环即树。七桥问题要求每条边恰走一次，若有边的点都连通，奇度点为 0 个时可闭合，为 2 个时从一个奇点走到另一个，其余情况无解。理由是中间每次进入都要配一次离开。</p>
+<table>
+<thead>
+<tr>
+<th>表示</th>
+<th>空间</th>
+<th>判断 u→v</th>
+<th>列举 u 的邻居</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>邻接矩阵</td>
+<td>O(V²)</td>
+<td>O(1)</td>
+<td>O(V)</td>
+</tr>
+<tr>
+<td>邻接表，内层列表</td>
+<td>O(V+E)</td>
+<td>O(deg u)</td>
+<td>O(deg u)</td>
+</tr>
+<tr>
+<td>邻接表，内层字典</td>
+<td>O(V+E)</td>
+<td>平均 O(1)</td>
+<td>O(deg u)</td>
+</tr>
+</tbody>
+</table>
+<p>这里 V、E 用作点数和边数。矩阵适合稠密图，用 ∞ 表示无边可保留合法零权边。构造二维列表写 <code>[[inf]*n for _ in range(n)]</code>。下方 graph 是嵌套字典，graph[u][v] 表示边权，重复边可在建图时取小权；若要统计平行边需另存。无向边必须双向加入。</p>
+<h3>2. 遍历、连通性和二度好友</h3>
+<p>把网格中的四方向循环换成 <code>for v in graph[u]</code>。邻接表遍历全图耗时 O(V+E)，辅助空间 O(V)，矩阵要扫 O(V²)。无向图数分量时外层遍历所有点，内层 DFS 共用 visited。有向图须分清单向可达、弱连通和强连通，不能照搬无向图计数。二度好友取 BFS 距离恰为 2 的点，排除自己和直接好友。要求手写访问次序时先看邻居顺序，集合没有约定的遍历顺序。</p>
+<h3>3. 三种最小问题</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>选择依据</th>
+<th>何时确定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BFS 最少边数</td>
+<td>队首最早发现的点</td>
+<td>首次入队</td>
+</tr>
+<tr>
+<td>Prim 最小生成树</td>
+<td>已选集合到外部最轻的一条边</td>
+<td>堆弹出且终点尚未加入</td>
+</tr>
+<tr>
+<td>Dijkstra 单源最短路</td>
+<td>从起点出发累计距离最小</td>
+<td>堆弹出且记录仍有效，要求非负边</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prim</strong> 从任意一点开始，每次选跨越已选与未选两侧的最轻边。若某棵最小生成树没有这条边，把它加入会形成环。环上另有一条跨界边，换掉它总成本不会增加。这解释了贪心选择为何安全。连通无向图选 V−1 条边，允许负权。非连通图不存在覆盖全图的生成树。课件版 prim 返回 (mst, total)，只覆盖起点所在分量，调用者要检查 <code>len(mst) == len(graph) - 1</code>。</p>
+<p><strong>Dijkstra</strong> 初始化源点为 0，其余为 ∞。若经 u 到 v 更短，就更新距离和前驱，这叫松弛。新距离需要重新入堆，旧记录留在堆中，弹出时用 done 跳过已定案顶点。返回 (dist, parent)，不可达顶点的距离为无穷大，在 parent 中没有条目。非负边使绕经未确定点无法进一步降低当前最小距离。提前结束应等目标有效出堆。负边会破坏这个证明。</p>
+<p><strong>同一张图手算三次</strong>　无向边 AB=3、AC=4、BC=2、CD=1，从 A 出发。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>Prim 的选择</th>
+<th>Dijkstra 确定点</th>
+<th>距离 (A,B,C,D)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>加入 A，代价 0</td>
+<td>A</td>
+<td>(0,3,4,∞)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>AB，累计 3</td>
+<td>B</td>
+<td>(0,3,4,∞)，经 B 到 C 为 5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>BC，累计 5</td>
+<td>C</td>
+<td>(0,3,4,5)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>CD，累计 6</td>
+<td>D</td>
+<td>(0,3,4,5)</td>
+</tr>
+</tbody>
+</table>
+<p>BFS 到 D 走 2 条边。最小生成树总重 6，树上 A 到 D 长 6；原图最短路线 A→C→D 长 5。再把 AC 改为 9，B 出堆会把 C 从 9 改为 5，稍后弹出的 9 就是过时记录。</p>
+<p>下方两个堆实现都可能存 O(E) 条候选，简单图常写时间 O((V+E) log V)，含存图空间 O(V+E)。若结点对象不能比较，像 W12 那样给堆元组添加唯一序号。</p>
+<h3>动手验证 · W14</h3>
+<pre><code class="language-python">from collections import deque
+import heapq
+
+def dfs(graph, start):
+    visited = set()
+    def _dfs(u):
+        visited.add(u)
+        print(u, end=' ')
+        for v in graph[u]:
+            if v not in visited:
+                _dfs(v)
+    _dfs(start)
+    return visited
+
+def bfs(graph, start):
+    visited = {start}
+    queue = deque([(start, 0)])
+    order = []
+    while queue:
+        u, d = queue.popleft()
+        order.append((u, d))
+        for v in graph[u]:
+            if v not in visited:
+                visited.add(v)
+                queue.append((v, d + 1))
+    return order
+
+def count_components(graph):
+    visited = set()
+    count = 0
+    for u in graph:
+        if u not in visited:
+            stack = [u]
+            while stack:
+                x = stack.pop()
+                if x in visited:
+                    continue
+                visited.add(x)
+                stack.extend(graph[x])
+            count += 1
+    return count
+
+def prim(graph, start):
+    mst = []
+    visited = {start}
+    heap = [(w, start, v) for v, w in graph[start].items()]
+    heapq.heapify(heap)
+    total = 0
+    while heap and len(visited) &lt; len(graph):
+        w, u, v = heapq.heappop(heap)
+        if v in visited:
+            continue
+        visited.add(v)
+        mst.append((u, v, w))
+        total += w
+        for nv, nw in graph[v].items():
+            if nv not in visited:
+                heapq.heappush(heap, (nw, v, nv))
+    return mst, total
+
+def dijkstra(graph, start):
+    dist = {u: float('inf') for u in graph}
+    dist[start] = 0
+    parent = {start: None}
+    heap = [(0, start)]
+    done = set()
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in done:
+            continue
+        done.add(u)
+        for v, w in graph[u].items():
+            if dist[u] + w &lt; dist[v]:
+                dist[v] = dist[u] + w
+                parent[v] = u
+                heapq.heappush(heap, (dist[v], v))
+    return dist, parent
+
+graph = {
+    &quot;A&quot;: {&quot;B&quot;: 3, &quot;C&quot;: 4},
+    &quot;B&quot;: {&quot;A&quot;: 3, &quot;C&quot;: 2},
+    &quot;C&quot;: {&quot;A&quot;: 4, &quot;B&quot;: 2, &quot;D&quot;: 1},
+    &quot;D&quot;: {&quot;C&quot;: 1}
+}
+dfs(graph, &quot;A&quot;)  # A B C D
+print()
+print(bfs(graph, &quot;A&quot;))  # [('A', 0), ('B', 1), ('C', 1), ('D', 2)]
+print(count_components(graph))  # 1
+mst, total = prim(graph, &quot;A&quot;)
+print(mst, total)  # [('A', 'B', 3), ('B', 'C', 2), ('C', 'D', 1)] 6
+dist, parent = dijkstra(graph, &quot;A&quot;)
+print(dist)  # {'A': 0, 'B': 3, 'C': 4, 'D': 5}
+print(parent)  # {'A': None, 'B': 'A', 'C': 'A', 'D': 'C'}
+</code></pre>
+<h2>W15 函数式与并行</h2>
+<p><strong>核心问题</strong>　给 2 万个数判素数和从 10 GB 日志里找错误，都可以逐项处理。前者主要花时间计算，适合拆给多个进程；后者首先要控制内存，适合按行读取。选写法时先判断每一步是否独立、何时需要结果、主要时间花在哪里。</p>
+<h3>1. 共享可变数据与纯函数</h3>
+<p><code>table = [[0] * 6] * 4</code> 只创建了一个内层列表。执行 <code>table[0][1] = 99</code> 后四行第二列都是 99。改成 <code>[[0] * 6 for _ in range(4)]</code>，每轮才会新建一行。W6 的可变默认参数也会让多次调用共享同一个列表。</p>
+<p>纯函数在相同输入下给出相同结果，且没有可观察的副作用。修改实参、写全局变量、打印、写文件都有副作用。读取变化中的全局变量、调用 input 或随机取值也使结果无法仅从实参确定。新建局部列表并在返回前 append 可以保持函数对外纯净。整数、字符串不可变；元组不能替换元素，但其内部的列表仍可修改。</p>
+<pre><code class="language-python">def double(x):
+    return x * 2
+
+def apply_twice(f, x):
+    return f(f(x))
+
+f = double
+funcs = [double, abs, str]
+print(f(21))                 # 42
+print(apply_twice(double, 3))  # 12
+
+a = [3, 1, 2]
+b = sorted(a)
+print(a, b)                  # [3, 1, 2] [1, 2, 3]
+b = a.sort()
+print(a, b)                  # [1, 2, 3] None
+</code></pre>
+<p>函数本身可以赋值、放入容器、传入函数或作为结果返回。接收函数或返回函数的函数叫高阶函数。传 <code>double</code> 是交出操作，传 <code>double(3)</code> 则交出整数 6。普通数字相加、返回 sorted(xs) 都可以保持纯函数性质；修改全局总量、原地排序或读取输入则会产生副作用。</p>
+<h3>2. 推导式与 map、filter、reduce</h3>
+<p>先读 for 找数据来源，再读 if 看保留谁，最后读最左侧表达式看输出什么。推导式末尾的 if 可以减少元素个数，表达式里的 <code>a if c else b</code> 为每个输入选一个结果。</p>
+<pre><code class="language-python">result = [x * x for x in range(20) if x % 2 == 0]
+squares_set = {x * x for x in range(10)}
+names = [&quot;Li&quot;, &quot;Wu&quot;, &quot;Li&quot;]
+index_map = {name: i for i, name in enumerate(names)}
+squares = (x * x for x in range(20) if x % 2 == 0)
+print(index_map)  # {'Li': 2, 'Wu': 1}
+</code></pre>
+<p>列表保序且允许重复，集合去重，字典重复键由后一次赋值覆盖。圆括号这里产生生成器。需要打印或原地修改时用普通循环，<code>[print(x) for x in xs]</code> 会额外建立一张装满 None 的列表。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>含义</th>
+<th>结果与陷阱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>map(f, xs)</td>
+<td>逐个计算 f(x)</td>
+<td>单个输入序列时一进一出，返回迭代器</td>
+</tr>
+<tr>
+<td>filter(p, xs)</td>
+<td>保留 p(x) 为真的 x</td>
+<td>返回迭代器，保留原元素</td>
+</tr>
+<tr>
+<td>reduce(f, xs, init)</td>
+<td>从 init 开始，依次执行 acc = f(acc, x)</td>
+<td>返回累计值。空输入无初值会报 TypeError</td>
+</tr>
+<tr>
+<td>sum、min、max、any、all</td>
+<td>常用汇总</td>
+<td>any 遇真、all 遇假即可停止。空输入的 any 为 False，all 为 True</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">from functools import reduce
+
+xs = range(20)
+mapped = map(lambda x: x * x, xs)
+evens = filter(lambda x: x % 2 == 0, mapped)
+total = reduce(lambda a, b: a + b, evens, 0)
+print(total)         # 1140
+print(list(evens))   # []
+</code></pre>
+<p>这里先平方再筛偶数，恰好与先筛偶数再平方等价，因为平方保留奇偶性。操作顺序一般不能随意交换。比如先给 3 加 10 再判断能否被 3 整除，13 会被丢弃。</p>
+<p><strong>研讨课互译</strong>　循环、列表推导式和最外层加 list 的管道都得到列表。去掉 list 后得到惰性的 map 对象。</p>
+<pre><code class="language-python">result = []
+for x in range(30):
+    if x % 3 == 0:
+        result.append(x + 10)
+
+result = [x + 10 for x in range(30) if x % 3 == 0]
+result = list(map(lambda x: x + 10, filter(lambda x: x % 3 == 0, range(30))))
+print(result)  # [10, 13, 16, 19, 22, 25, 28, 31, 34, 37]
+
+edges = [('A', 'B', 3), ('A', 'C', 1), ('B', 'C', 4),
+         ('B', 'D', 2), ('C', 'D', 1), ('A', 'D', 4)]
+chosen = [f'{u}-{v}' for u, v, w in edges if w &gt;= 2]
+print(chosen)  # ['A-B', 'B-C', 'B-D', 'A-D']
+</code></pre>
+<h3>2.1 三个函数的参数与执行顺序</h3>
+<p><code>map</code> 接收变换函数，<code>filter</code> 接收判断函数，<code>reduce</code> 接收二元函数。前两者传入的是函数本身，最后一个函数每轮拿到「上次累计值、当前元素」。</p>
+<pre><code class="language-python">from functools import reduce
+
+def is_even(x):
+    return x % 2 == 0
+
+def my_add(x, y):
+    return x + y
+
+print([x for x in map(lambda x: x ** 2, range(5))])  # [0, 1, 4, 9, 16]
+for x in filter(is_even, range(5)):
+    print(x)  # 依次为 0、2、4
+print(reduce(my_add, [1, 2, 3, 4, 5]))  # 15
+</code></pre>
+<p>省略初值时，从第一个元素开始累计，依次得到 1、3、6、10、15。若只给一个元素，直接返回它。给了初值 0 则先算 my_add(0, 1)。</p>
+<h3>2.2 列表推导式的三种结构</h3>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>对应的循环行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[f(x) for x in xs if p(x)]</code></td>
+<td>先判断，再追加。输出长度可能缩短</td>
+</tr>
+<tr>
+<td><code>[a if p(x) else b for x in xs]</code></td>
+<td>每轮二选一，输出长度不变</td>
+</tr>
+<tr>
+<td><code>[f(x, y) for x in xs for y in ys]</code></td>
+<td>外层 x，内层 y。两个列表的长度相乘得到结果长度</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">n = 10
+print(sum([1 / i for i in range(1, 21)]))
+print(sum([1 / i if i % 2 == 1 else -1 / i for i in range(1, n + 1)]))
+print(sum([int('6' * i) for i in range(1, n + 1)]))
+
+h = list(map(int, input().split()))  # 输入一行非空身高数据
+average = sum(h) / len(h)
+print([x for x in h if x &gt; average])
+
+print([x * y for x in [1, 2, 3] for y in [10, 20, 30]])
+# [10, 20, 30, 20, 40, 60, 30, 60, 90]
+</code></pre>
+<p>交错求和中的 if 控制正负号，身高统计里的 if 控制是否保留。平均值在循环外只算一次，总时间 O(n)。如果把 sum(h) 放进筛选条件，每次比较都要重新求和，总时间变成 O(n²)。</p>
+<p><strong>杨辉三角</strong>　这里按新版课件从第 1 行开始计数。上一行有 k 个数，相邻配对得到 k−1 个内部元素，再在两端各补一个 1。若采用第 0 行起算的版本，应相应平移行号。</p>
+<pre><code class="language-python">def pascal(n):
+    if n == 1:
+        return [1]
+    else:
+        p_line = pascal(n - 1)
+        line = [p_line[i] + p_line[i + 1] for i in range(len(p_line) - 1)]
+        line.insert(0, 1)
+        line.append(1)
+        return line
+
+print(pascal(6))  # [1, 5, 10, 10, 5, 1]
+</code></pre>
+<h3>3. yield、迭代器与无限序列</h3>
+<p>可迭代对象能交给 iter 取得迭代器。列表可以反复从头遍历；同一个迭代器只向前走，耗尽后 next 会抛 StopIteration，也可以用 <code>next(g, None)</code> 指定耗尽时的默认值。生成器是一种迭代器。</p>
+<p>调用含 yield 的生成器函数时先得到生成器对象。第一次 next 执行到第一个 yield 并暂停，下一次从暂停处继续，局部变量保留。return 或走到末尾结束迭代。W12 的 <code>yield from</code> 可以把子生成器的输出逐个转交给调用方。</p>
+<pre><code class="language-python">from itertools import islice
+
+def count_up(n):
+    i = 1
+    while i &lt;= n:
+        yield i
+        i += 1
+
+def fib_gen():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+g = fib_gen()
+print(list(islice(g, 5)))  # [0, 1, 1, 2, 3]
+print(list(islice(g, 5)))  # [5, 8, 13, 21, 34]
+print(list(count_up(3)))   # [1, 2, 3]
+</code></pre>
+<p>只创建 islice 对象还没取数；list 才驱动消费。想重头开始要重新调用 fib_gen()。无限序列可用 islice 或 break 截断，直接 list、sum 或 sorted 都无法正常结束。对有限序列，sorted 也必须先收集全部元素，会打断逐项处理的内存优势。</p>
+<p><strong>协程概念</strong>　生成器还可以写 <code>x = yield value</code>，先用 next 启动，再用 <code>g.send(x)</code> 把值送回暂停点。现代 asyncio 用 async def 和 await 在等待期间主动交出执行权。单线程可以交替推进多个任务，同时执行多个计算则需要其他机制。</p>
+<h3>3.1 生成器表达式与 yield 的对应关系</h3>
+<p>生成器表达式用作唯一位置实参时，可省掉一层括号，如 <code>sum(x * x for x in range(10))</code>。下面两种写法按相同顺序产出 x 的非平凡正约数。</p>
+<pre><code class="language-python">def divisors(x):
+    for i in range(2, x):
+        if x % i == 0:
+            yield i
+
+x = 12
+print(list(divisors(x)))                        # [2, 3, 4, 6]
+print([i for i in range(2, x) if x % i == 0])  # [2, 3, 4, 6]
+print(x &gt;= 2 and not any(i for i in range(2, x) if x % i == 0))
+print(x &gt;= 2 and not any([i for i in range(2, x) if x % i == 0]))
+</code></pre>
+<p><strong>短路发生在哪一步</strong>　最后两行都得到 False。生成器版试到 2 就交出第一个约数，2 为真，any 立即结束。列表版必须先试完 2 到 11 并建表，any 才开始执行。两者最坏时间均为 O(x)，生成器版只需常数个状态变量。这里约数都大于零，因此可以直接判断其真值。若序列可能含 0，<code>any(xs)</code> 与 <code>bool(list(xs))</code> 含义不同。补上 x ≥ 2 可排除 0、1 和负数。</p>
+<h3>4. 流式日志处理与 with</h3>
+<p>源逐行提供文本，lines 去空白，errors 筛选，最后的 for 推动前面两步并更新 counts。下面两列格式的日志可以直接运行。</p>
+<pre><code class="language-python">import io
+
+log = io.StringIO(&quot;&quot;&quot;INFO user-login
+ERROR db-timeout
+INFO page-view
+ERROR auth-failed
+INFO user-logout
+ERROR db-timeout
+ERROR db-timeout
+INFO page-view
+ERROR auth-failed
+&quot;&quot;&quot;)
+lines = (line.strip() for line in log)
+errors = (line for line in lines if 'ERROR' in line)
+counts = {}
+for e in errors:
+    key = e.split()[1]
+    counts[key] = counts.get(key, 0) + 1
+print(counts)  # {'db-timeout': 3, 'auth-failed': 2}
+</code></pre>
+<p><strong>真实文件版</strong>　假设 access.log 每行形如 <code>2026-12-21 09:00:00 ERROR api db-timeout</code>，错误名在第 5 列。若仍是上面的两列格式，就保留下标 1。题目若只要求日志级别为 ERROR，应检查级别列，避免正文含 ERROR 时误计。</p>
+<pre><code class="language-python">counts = {}
+with open('access.log', encoding='utf-8') as f:
+    lines = (line.strip() for line in f)
+    errors = (line for line in lines if 'ERROR' in line)
+    for e in errors:
+        key = e.split()[4]
+        counts[key] = counts.get(key, 0) + 1
+print(counts)
+</code></pre>
+<p>with 通过上下文管理器管理资源，正常退出或发生异常都会执行清理。把 for 放到块外，实际读取时文件已经关闭，会报 ValueError。with 不会让缺失的文件自动出现，仍可能遇到 FileNotFoundError。读文件默认 r，写入 w 会截断已有内容，追加用 a。</p>
+<p>按行处理只保留当前行和计数字典，额外内存主要由最长行和不同错误键决定。若每行都有新键，字典仍会增长。大日志避免一次 read() 或 readlines()。</p>
+<h3>4.1 同一份 Web 日志的两种处理方式</h3>
+<p>课件中的 <code>access-log</code> 采用另一种格式。每行至少有十列，第十列是发送字节数，短横线表示缺失。先过滤短横线才能转整数。</p>
+<pre><code class="language-python">with open(&quot;access-log&quot;) as wwwlog:
+    total = 0
+    for line in wwwlog:
+        bytes_sent = line.split()[9]
+        if bytes_sent != '-':
+            total += int(bytes_sent)
+    print(total)
+
+with open(&quot;access-log&quot;) as wwwlog:
+    bytecolumn = (line.split()[9] for line in wwwlog)
+    byte_sent = (int(x) for x in bytecolumn if x != '-')
+    print(&quot;Total&quot;, sum(byte_sent))
+</code></pre>
+<p>若三行第十列依次为 120、-、80，sum 第一次请求拿到 120，第二次请求会跳过短横线，继续读取下一行得到 80，最后输出 Total 200。两版都逐行读取。流水线的优势在于可以分别替换提取、筛选和转换步骤。即便没有列表，也要在 with 内执行 sum，否则真正读文件时文件已关闭。</p>
+<h3>5. 多进程与并行归约</h3>
+<p><strong>先检查依赖</strong>　每个数是否为素数互不依赖，适合分发。各块计数相加可以分树形合并，因为整数加法满足结合律。减法不满足，(8−3)−2 与 8−(3−2) 分别是 3 和 7。若改变元素顺序还要考虑交换律。Dijkstra 中下一步选谁依赖刚更新的 dist，不能照搬独立任务的分法。</p>
+<p>内置 map 按需计算，普通 reduce 从左往右累计，二者本身不会启动多核计算。Pool.map 把任务分给工作进程，等待完成并按输入顺序返回结果列表。下例的 sum 在主进程执行；True 和 False 相加分别贡献 1 和 0。</p>
+<pre><code class="language-python">from multiprocessing import Pool
+import time
+
+def is_prime(n):
+    if n &lt; 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+if __name__ == '__main__':
+    nums = range(10**6, 10**6 + 20000)
+    for procs in [None, 2, 4]:
+        t = time.time()
+        if procs is None:
+            total = sum(map(is_prime, nums))
+        else:
+            with Pool(procs) as p:
+                total = sum(p.map(is_prime, nums))
+        print(f&quot;procs={procs}: {time.time() - t:.2f}s  total={total}&quot;)
+</code></pre>
+<p>Windows 下把代码保存为独立的 .py 文件。子进程会导入主模块，入口判断防止重复创建进程池。工作函数写在模块顶层，方便子进程按名称找到它，避免传局部函数或 lambda。这里 None 是实验分支约定，直接调用 Pool(None) 会采用默认进程数。with Pool 离开时会清理工作进程。</p>
+<p><strong>研讨课变式</strong>　复用上面的 is_prime，按需生成素数。每轮都要推进 n，写在 if 内会卡在第一个合数上。</p>
+<pre><code class="language-python">from itertools import islice
+
+def primes():
+    n = 2
+    while True:
+        if is_prime(n):
+            yield n
+        n += 1
+
+print(list(islice(primes(), 8)))  # [2, 3, 5, 7, 11, 13, 17, 19]
+</code></pre>
+<p><strong>速度题</strong>　先核对不同 procs 的 total 相同，再比较相同工作量的耗时。加速比 S=T₁/Tₚ，小于 1 表示并行更慢。若串行比例为 s，理想加速比为 1/(s+(1−s)/p)。例如 s=0.2，4 核上限 2.5 倍，核心数趋于无穷也只能接近 5 倍。实际还要支付启动、序列化、通信与调度成本。把 20000 个候选缩成 200 个后，进程开销可能超过节省的计算时间。计时应包含相同阶段、重复多次，记录实际结果。</p>
+<h3>6. GIL 与任务选型</h3>
+<p>并发指多项任务在一段时间内交替推进，并行指同一时刻实际同时执行。进程通常有各自的内存空间，线程共享所属进程的内存。课程讨论的是通常启用 GIL 的 CPython，同一解释器同一时刻只有一个线程执行 Python 字节码。阻塞 I/O 和部分原生计算库会释放 GIL。不能把这个结论推广到所有 Python 实现或无 GIL 配置。</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>优先考虑</th>
+<th>判断理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>纯 Python 判素数、长时间计数</td>
+<td>多进程</td>
+<td>独立解释器可以使用多个核心</td>
+</tr>
+<tr>
+<td>多个下载、等待网络响应</td>
+<td>多线程</td>
+<td>一个线程等待时，其他线程可继续</td>
+</tr>
+<tr>
+<td>大量连接、异步接口</td>
+<td>asyncio 协程</td>
+<td>在 await 处切换，减少线程开销</td>
+</tr>
+<tr>
+<td>很小的任务、强顺序依赖</td>
+<td>先串行</td>
+<td>避免调度开销或破坏依赖关系</td>
+</tr>
+</tbody>
+</table>
+<p><strong>GIL 不保证复合操作安全</strong>。共享计数的读取、修改、写回之间可能有竞争。可在同一把锁的 <code>with lock:</code> 内更新，或各自算局部结果后统一汇总。不同进程直接修改各自的普通全局变量也不会自动汇总。</p>
+<h3>动手验证 · W15</h3>
+<p>研讨课补充实验。下面独立运行。传 <code>target=count</code>，若写成 <code>target=count(N)</code>，就提前在主线程执行了函数。单元素元组 <code>(N,)</code> 的逗号不能漏。先全部 start，再全部 join 等待结束；每启动一个就立刻 join 会把任务串行化。</p>
+<pre><code class="language-python">import threading
+import time
+from multiprocessing import Process
+
+def count(n):
+    while n &gt; 0:
+        n -= 1
+
+def fake_download():
+    time.sleep(1)
+
+if __name__ == '__main__':
+    N = 5 * 10**7
+    t = time.time()
+    count(N)
+    count(N)
+    print(&quot;串行计算&quot;, time.time() - t)
+
+    for worker in [threading.Thread, Process]:
+        t1 = worker(target=count, args=(N,))
+        t2 = worker(target=count, args=(N,))
+        t = time.time()
+        t1.start()
+        t2.start()
+        t1.join()
+        t2.join()
+        print(worker.__name__, time.time() - t)
+
+    t = time.time()
+    for i in range(4):
+        fake_download()
+    print(&quot;串行等待&quot;, time.time() - t)
+
+    ts = [threading.Thread(target=fake_download) for _ in range(4)]
+    t = time.time()
+    for thread in ts:
+        thread.start()
+    for thread in ts:
+        thread.join()
+    print(&quot;并发等待&quot;, time.time() - t)
+</code></pre>
+<p>预测四次等待串行约 4 秒，四线程约 1 秒。两次纯 Python 计数的双线程版通常没有明显加速。双进程是否更快取决于计算量、可用核心和启动成本。</p>
+<h2>W16 异常与数据</h2>
+<p>本周把一个程序从读取文件到汇总结果的过程串起来。文件可能不存在，内容可能不合法，数据结构也可能与预期不同。定位异常时先区分失败发生在打开、解析、取值还是计算阶段。</p>
+<h3>1. 异常处理与规格检查</h3>
+<p>读 Traceback 先看末行的异常类型和原因，再往上找到自己代码中触发异常的行。try 中一旦出现异常，余下语句会跳过，按书写顺序进入第一个匹配类型或其父类的 except。没有匹配项就向调用者传播。</p>
+<table>
+<thead>
+<tr>
+<th>触发操作</th>
+<th>典型异常</th>
+<th>处理思路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>打开不存在的输入文件</td>
+<td>FileNotFoundError</td>
+<td>核对当前工作目录和文件名</td>
+</tr>
+<tr>
+<td>把非数字文本转为整数</td>
+<td>ValueError</td>
+<td>检查输入内容</td>
+</tr>
+<tr>
+<td>字符串与整数直接相加</td>
+<td>TypeError</td>
+<td>检查操作数类型</td>
+</tr>
+<tr>
+<td>访问不存在的字典键</td>
+<td>KeyError</td>
+<td>区分必填字段和可选字段</td>
+</tr>
+<tr>
+<td>序列下标越界</td>
+<td>IndexError</td>
+<td>检查长度、空表和循环边界</td>
+</tr>
+<tr>
+<td>普通数值除以零</td>
+<td>ZeroDivisionError</td>
+<td>检查分母</td>
+</tr>
+<tr>
+<td>断言失败</td>
+<td>AssertionError</td>
+<td>检查前提或预期输出</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python">sensor = {&quot;S-042&quot;: 28.1}
+try:
+    print(sensor[&quot;S-999&quot;])
+except KeyError:
+    print(&quot;未找到&quot;)
+
+print(sensor.get(&quot;S-999&quot;, &quot;未找到&quot;))
+</code></pre>
+<p>如果缺键是正常情况，直接用 get 或 in。若键存在但值为 None，get 返回 None。缺少必填字段时，随意给默认值会掩盖数据错误。</p>
+<pre><code class="language-python">try:
+    x = int(input())
+    print(100 / x)
+except ValueError as e:
+    print(&quot;输入不是整数&quot;, e)
+except ZeroDivisionError:
+    print(&quot;分母为零&quot;)
+else:
+    print(&quot;计算完成&quot;)
+finally:
+    print(&quot;处理结束&quot;)
+</code></pre>
+<p>输入 4 时先输出 25.0，再运行 else 和 finally。输入 0 时进入第二个 except，跳过 else，仍运行 finally。只捕获能够处理的异常，避免用裸 except 加 pass 隐藏错误。若只想记录原因但无法恢复，可以在 except 内用单独的 raise 继续抛出原异常。</p>
+<p><strong>raise 与 assert</strong>　raise 主动报告违反约定的输入。assert 用来核对开发阶段的假设和测试结果，优化模式可能关闭断言，因此运行时必须执行的检查应使用 if 和 raise。</p>
+<pre><code class="language-python">def safe_div(a, b):
+    if b == 0:
+        raise ValueError(&quot;分母为零&quot;)
+    return a / b
+
+def mean(xs):
+    assert len(xs) &gt; 0
+    return sum(xs) / len(xs)
+
+assert abs(mean([2, 4, 6]) - 4) &lt; 1e-9
+</code></pre>
+<p>safe_div(1, 0) 会先主动抛出 ValueError，尚未执行除法。调用方只捕获 ZeroDivisionError 就接不到这个异常。断言为真时没有输出。</p>
+<h3>2. 星号在定义、调用和赋值中的含义</h3>
+<pre><code class="language-python">def total(*args):
+    s = 0
+    for x in args:
+        s += x
+    return s
+
+def show(**kwargs):
+    for k, v in kwargs.items():
+        print(k, v)
+
+xs = [1, 2, 3]
+print(total(*xs))  # 6
+print(total())     # 0
+info = {&quot;name&quot;: &quot;Ada&quot;, &quot;score&quot;: 91}
+show(**info)       # 等价于 show(name=&quot;Ada&quot;, score=91)
+head, *rest = [1, 2, 3, 4]
+print(head, rest)  # 1 [2, 3, 4]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>一个星号</th>
+<th>两个星号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>函数定义</td>
+<td>多余位置实参打包成元组 args</td>
+<td>多余关键字实参打包成字典 kwargs</td>
+</tr>
+<tr>
+<td>函数调用</td>
+<td>展开可迭代对象，逐个传入位置实参</td>
+<td>展开映射，键为字符串，传入关键字实参</td>
+</tr>
+<tr>
+<td>序列赋值</td>
+<td>剩余元素收成列表</td>
+<td>无此写法</td>
+</tr>
+</tbody>
+</table>
+<p>total(xs) 传入一个列表，args 为 ([1, 2, 3],)，执行整数加列表会报 TypeError。total(*xs) 收到三个整数。若同一个形参被重复赋值，如 <code>show(name="Bob", **info)</code>，调用会报 TypeError。赋值时 <code>head, *rest = [1]</code> 得到空列表 rest；右边若是空列表，head 没有值可取，抛出 ValueError。</p>
+<h3>3. LEGB 名字查找与闭包</h3>
+<p>名字按 L（当前函数局部）→ E（外层函数，由近至远）→ G（当前模块全局）→ B（内置名字）查找。局部变量取名为 list 或 sum 会遮住同名内置函数。</p>
+<pre><code class="language-python">count = 0
+
+def bump():
+    global count
+    count += 1
+
+def make_counter():
+    n = 0
+    def inc():
+        nonlocal n
+        n += 1
+        return n
+    return inc
+
+bump()
+print(count)       # 1
+f = make_counter()
+g = make_counter()
+print(f(), f(), g())  # 1 2 1
+</code></pre>
+<p>每次 make_counter() 都创建一份新的 n。f 两次调用共享同一个闭包，g 有自己的计数。global 指向当前模块，nonlocal 指向最近的、已有该绑定的外层函数。选择哪一个由变量所在位置决定，与 def 的数量无关。</p>
+<p>函数内对名字赋值，默认使它在整个函数体内成为局部名。若删去 bump 中的 global，count += 1 需要先读取尚未赋值的局部 count，会抛 UnboundLocalError。只读取外层变量或调用 result.append(x) 修改已有列表内容，一般无需声明。写 result = result + [x] 会重新绑定名字。</p>
+<h3>4. JSON 的结构与文件读写</h3>
+<table>
+<thead>
+<tr>
+<th>数据流向</th>
+<th>函数</th>
+<th>关键区别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON 文本 → Python 对象</td>
+<td>json.loads(text)</td>
+<td>直接传字符串</td>
+</tr>
+<tr>
+<td>文件 → Python 对象</td>
+<td>json.load(f)</td>
+<td>传已打开的文件对象</td>
+</tr>
+<tr>
+<td>Python 对象 → JSON 文本</td>
+<td>json.dumps(data)</td>
+<td>返回字符串</td>
+</tr>
+<tr>
+<td>Python 对象 → 文件</td>
+<td>json.dump(data, f)</td>
+<td>写入文件，返回 None</td>
+</tr>
+</tbody>
+</table>
+<p>JSON 对象、数组、字符串、数字分别对应常见的 dict、list、str、int 或 float。JSON 使用双引号，true、false、null 对应 Python 的 True、False、None。JSON 对象的键为字符串。元组写成 JSON 数组，读回时成为列表。</p>
+<pre><code class="language-python">import json
+
+text = '''{
+  &quot;course&quot;: &quot;FIP&quot;,
+  &quot;students&quot;: [
+    {&quot;name&quot;: &quot;Ada&quot;, &quot;score&quot;: 91},
+    {&quot;name&quot;: &quot;Bob&quot;, &quot;score&quot;: 84}
+  ]
+}'''
+data = json.loads(text)
+print(data[&quot;course&quot;])                # FIP
+print(data[&quot;students&quot;][0][&quot;name&quot;])   # Ada
+print(json.dumps(data, ensure_ascii=False, indent=2))
+</code></pre>
+<p>索引顺序是先用键取得列表，再用下标选学生，最后按键读字段。若把上面的 JSON 内容保存为 grades.json，就能运行以下文件版。</p>
+<pre><code class="language-python">import json
+
+with open(&quot;grades.json&quot;, encoding=&quot;utf-8&quot;) as f:
+    data = json.load(f)
+
+with open(&quot;out.json&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
+</code></pre>
+<p>w 打开时会覆盖同名文件。encoding 控制文本文件编码，ensure_ascii=False 保留中文字符，indent=2 表示每层缩进两个空格。传入文件名字符串给 loads 会尝试解析文件名本身。格式非法通常抛 json.JSONDecodeError，它是 ValueError 的子类。合法 JSON 也可能缺 students，或对应空列表，分别要处理 KeyError 和 IndexError。</p>
+<h3>5. zip 配对与 Counter 统计</h3>
+<pre><code class="language-python">from collections import Counter
+
+names = [&quot;Ada&quot;, &quot;Bob&quot;, &quot;Chen&quot;]
+scores = [91, 84]
+for name, score in zip(names, scores):
+    print(name, score)
+
+words = [&quot;a&quot;, &quot;b&quot;, &quot;a&quot;, &quot;c&quot;, &quot;b&quot;, &quot;a&quot;]
+count = Counter(words)
+print(count[&quot;a&quot;], count[&quot;z&quot;])  # 3 0
+print(count.most_common(2))    # [('a', 3), ('b', 2)]
+</code></pre>
+<p>zip 每次产出一个元组，默认在最短输入耗尽时停止，Chen 没有配对分数，循环只打印两行。若不允许漏数据，先检查长度，或在 Python 3.10 及以上使用 zip(..., strict=True)，长度不同时迭代会报 ValueError。保存下来的 zip 对象只能顺序消费一次。</p>
+<p>Counter 对可哈希元素计数。most_common(k) 返回由「元素、次数」元组组成的列表，并列时按首次出现顺序排列。取第一名的元素要写 <code>count.most_common(1)[0][0]</code>，空输入先判断是否有结果。</p>
+<h3>6. 模块导入与程序入口</h3>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>调用</th>
+<th>当前作用域新增的名字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>import math</td>
+<td>math.sqrt(9)</td>
+<td>math</td>
+</tr>
+<tr>
+<td>import math as m</td>
+<td>m.sqrt(9)</td>
+<td>m</td>
+</tr>
+<tr>
+<td>from math import sqrt</td>
+<td>sqrt(9)</td>
+<td>sqrt</td>
+</tr>
+</tbody>
+</table>
+<p>课件对短模块保留模块前缀，如 json.load、heapq.heappush。NumPy 常用 import numpy as np。deque 和 Counter 可按需从 collections 导入。避免用星号导入，防止同名覆盖。自己的文件也应避免命名为 json.py 或 math.py。</p>
+<pre><code class="language-python"># stats.py
+def mean(xs):
+    return sum(xs) / len(xs)
+
+print(&quot;loaded&quot;, __name__)
+if __name__ == &quot;__main__&quot;:
+    print(mean([2, 4, 6]))
+</code></pre>
+<p>直接运行 stats.py 时先输出 <code>loaded __main__</code>，再输出 4.0。在另一个文件中首次 import stats 时只输出 loaded stats，此时可通过 stats.mean 调用函数。入口保护只控制缩进在 if 内的语句，外面的顶层语句仍会执行。这也解释了 W15 的进程池为什么放在入口保护内。</p>
+<h3>7. 赋值表达式与综合示例</h3>
+<p>海象运算符 <code>:=</code> 在表达式内绑定名字并返回该值。<code>if (n := len(xs)) &gt; 0:</code> 先保存长度再比较；去掉内层括号写成 <code>if n := len(xs) &gt; 0:</code>，保存的是比较后的布尔值。</p>
+<pre><code class="language-python">import json
+from collections import Counter
+
+text = '{&quot;w&quot;: [&quot;a&quot;, &quot;b&quot;, &quot;a&quot;]}'
+data = json.loads(text)
+print(Counter(data[&quot;w&quot;]).most_common(1))  # [('a', 2)]
+</code></pre>
+<p>从内向外追踪类型，text 是字符串，data 是字典，data["w"] 是列表，Counter 统计各元素出现次数，most_common(1) 仍返回列表。</p>

@@ -1,5 +1,32 @@
 [
   {
+    "file": "peer-counseling-note.md",
+    "source": "notes/others/peer-counseling-note.md",
+    "summary": "心理课笔记归档",
+    "title": "大学生朋辈心理辅导笔记归档",
+    "date": "2026-12-26",
+    "category": "notes",
+    "subject": "others"
+  },
+  {
+    "file": "FIP_final.md",
+    "source": "notes/python/FIP_final.md",
+    "summary": "FIP 复习讲义",
+    "title": "FIP 期末复习讲义",
+    "date": "2026-12-26",
+    "category": "notes",
+    "subject": "python"
+  },
+  {
+    "file": "列表推导式的for循环.md",
+    "source": "notes/python/列表推导式的for循环.md",
+    "summary": "列表推导式for的C本质",
+    "title": "列表推导式里的for循环",
+    "date": "2026-12-26",
+    "category": "notes",
+    "subject": "python"
+  },
+  {
     "file": "12.25云创-AI复习与国创赛备赛.md",
     "source": "reviews/reflections/12.25云创-AI复习与国创赛备赛.md",
     "summary": "从三份复习文档到一份 47 页的参赛 PPT，记录 XLab 的学习方法、项目训练和国创赛团队的实际投入。",

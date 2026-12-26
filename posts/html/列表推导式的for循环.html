@@ -1,0 +1,144 @@
+<h1>Python 列表推导式为什么通常比 for 循环加 append 快</h1>
+<p><strong>两种写法都会逐个遍历元素。主要差别在于每算出一个结果后，Python 怎样把它放进列表。</strong> 在 CPython 中，列表推导式可以用专门的 <code>LIST_APPEND</code> 指令完成追加，省去一部分方法调用开销。</p>
+<h2>1. 两种写法做了相同的计算</h2>
+<p>下面两个函数都生成从 0 到 <code>n - 1</code> 的平方列表。</p>
+<pre><code class="language-python">def loop(n):
+    nums = []
+    for i in range(n):
+        nums.append(i * i)
+    return nums
+
+def comp(n):
+    return [i * i for i in range(n)]
+
+assert loop(5) == comp(5) == [0, 1, 4, 9, 16]
+</code></pre>
+<p>以 <code>i = 3</code> 这一轮为例，两个函数都从迭代器取出 3，算出 9，再把 9 追加到已有的 <code>[0, 1, 4]</code> 末尾。两者都做了 5 次乘法、5 次追加，时间复杂度均为 O(n)，结果列表占用 O(n) 空间。</p>
+<h2>2. 从字节码看每轮省了哪些操作</h2>
+<p>CPython 会先把源码编译成字节码。把下面几行接在两个函数后面，就能用标准库 <code>dis</code> 查看指令。</p>
+<pre><code class="language-python">import dis
+
+dis.dis(loop)
+dis.dis(comp)
+</code></pre>
+<p>下面摘出本机 CPython 3.14.7 的关键指令，省略了局部变量读写和循环跳转。</p>
+<table>
+<thead>
+<tr>
+<th>每轮操作</th>
+<th>普通循环</th>
+<th>列表推导式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>取下一个元素</td>
+<td><code>FOR_ITER</code></td>
+<td><code>FOR_ITER</code></td>
+</tr>
+<tr>
+<td>获取追加方法</td>
+<td><code>LOAD_ATTR append</code></td>
+<td>无需此步</td>
+</tr>
+<tr>
+<td>计算平方</td>
+<td><code>BINARY_OP *</code></td>
+<td><code>BINARY_OP *</code></td>
+</tr>
+<tr>
+<td>追加结果</td>
+<td><code>CALL</code> 调用方法</td>
+<td><code>LIST_APPEND</code> 直接追加</td>
+</tr>
+<tr>
+<td>丢弃方法返回的 <code>None</code></td>
+<td><code>POP_TOP</code></td>
+<td>无需此步</td>
+</tr>
+</tbody>
+</table>
+<p>普通循环写的是 <code>nums.append(i * i)</code>。Python 要按方法调用的规则处理 <code>append</code>。这个方法会修改列表并返回 <code>None</code>，而这行代码没有使用返回值，所以还要把它从解释器的计算栈中移除。<strong>这里移除的是返回值，刚追加的 9 仍然在列表里。</strong></p>
+<p>列表推导式中的方括号已经明确指定了要构造一个新列表。编译器知道结果该放到哪里，就可以直接生成 <code>LIST_APPEND</code>。每轮省下的工作很少，重复许多次后就可能测出差距。</p>
+<p>现代 CPython 也会优化常见的方法调用。</p>
+<h2>3. 用 timeit 测量差距</h2>
+<pre><code class="language-python">import timeit
+
+n = 100_000
+assert loop(n) == comp(n)
+
+for f in (loop, comp):
+    times = timeit.repeat(lambda: f(n), number=100, repeat=5)
+    ms = min(times) / 100 * 1000
+    print(f&quot;{f.__name__}: {ms:.3f} ms&quot;)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th style="text-align: right;">输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>for</code> 循环加 <code>append</code></td>
+<td style="text-align: right;">2.920 ms</td>
+</tr>
+<tr>
+<td>列表推导式</td>
+<td style="text-align: right;">2.690 ms</td>
+</tr>
+</tbody>
+</table>
+<p>这次测试中，列表推导式耗时约少 <strong>7.9%</strong>。如果把简单的乘法换成耗时较长的函数，两种写法的大部分时间都会花在函数内部，追加方式带来的差距通常就没那么明显了。</p>
+<h2>4. 总结</h2>
+<p>列表推导式在 CPython 底层使用了专门的 <code>LIST_APPEND</code> 字节码指令，能够直接向列表中追加元素，减少每次循环的方法调用开销。</p>
+<table>
+<thead>
+<tr>
+<th>执行步骤</th>
+<th>普通 for 循环</th>
+<th>列表推导式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>获取下一个元素</td>
+<td><code>FOR_ITER</code></td>
+<td><code>FOR_ITER</code></td>
+</tr>
+<tr>
+<td>获取目标列表</td>
+<td><code>LOAD_FAST</code></td>
+<td>已保存在计算栈中</td>
+</tr>
+<tr>
+<td>查找 <code>append</code> 方法</td>
+<td><code>LOAD_ATTR</code></td>
+<td>省略</td>
+</tr>
+<tr>
+<td>计算表达式</td>
+<td><code>BINARY_OP</code></td>
+<td><code>BINARY_OP</code></td>
+</tr>
+<tr>
+<td>追加元素</td>
+<td><code>CALL</code></td>
+<td><code>LIST_APPEND</code></td>
+</tr>
+<tr>
+<td>丢弃方法返回值 <code>None</code></td>
+<td><code>POP_TOP</code></td>
+<td>省略</td>
+</tr>
+</tbody>
+</table>
+<p><strong>主要节省了以下四个步骤的开销：</strong></p>
+<ol>
+<li><strong>重复加载列表对象</strong>，列表推导式将目标列表保留在解释器的计算栈中。</li>
+<li><strong>查找 <code>append</code> 方法</strong>，直接使用专用指令。</li>
+<li><strong>通用函数调用</strong>，减少方法调用和参数传递的开销。</li>
+<li><strong>处理返回值</strong>，无需处理并丢弃 <code>append()</code> 返回的 <code>None</code>。</li>
+</ol>
+<p>两者的时间复杂度均为 <strong>O(n)</strong>，列表推导式通过减少每次循环的常数开销来提高执行效率。循环次数越多，节省的开销通常越明显。</p>
